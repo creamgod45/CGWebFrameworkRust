@@ -41,6 +41,15 @@ impl Content {
         }
     }
 
+    /// What PHP's `(string) $content` gives: the text itself, or the markup.
+    #[must_use]
+    pub fn as_source(&self) -> &str {
+        match self {
+            Self::Text(text) => text,
+            Self::Html(html) => html.as_str(),
+        }
+    }
+
     #[must_use]
     pub fn as_text(&self) -> Option<&str> {
         match self {
@@ -65,5 +74,41 @@ impl From<String> for Content {
 impl From<Html> for Content {
     fn from(html: Html) -> Self {
         Self::Html(html)
+    }
+}
+
+/// PHP's `hash('xxh128', $seed)`: lowercase hex, used to derive stable state scopes.
+pub(crate) fn xxh128(seed: &str) -> String {
+    format!("{:032x}", xxhash_rust::xxh3::xxh3_128(seed.as_bytes()))
+}
+
+/// A process-wide sequence standing in for PHP's `spl_object_id()`: a seed that differs per
+/// component instance when the caller gave no key.
+pub(crate) fn next_instance() -> u64 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    NEXT.fetch_add(1, Ordering::Relaxed)
+}
+
+/// Laravel's `Str::slug()` for ASCII input: `_` becomes `-`, other punctuation is dropped, runs
+/// of `-` and whitespace collapse to one `-`.
+pub(crate) fn laravel_slug(text: &str) -> String {
+    let mut slug = String::with_capacity(text.len());
+    for character in text.chars() {
+        let character = if character == '_' { '-' } else { character };
+        if character.is_alphanumeric() {
+            slug.extend(character.to_lowercase());
+        } else if (character == '-' || character.is_whitespace()) && !slug.ends_with('-') {
+            slug.push('-');
+        }
+    }
+    slug.trim_matches('-').to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn xxh128_matches_php() {
+        assert_eq!(super::xxh128("card-test"), "c17632309ecc09d1b812c1a4478bce78");
     }
 }

@@ -102,3 +102,128 @@ options!(
         Reset => "reset",
     }
 );
+
+options!(
+    /// A [`Stack`](crate::Stack)'s main axis.
+    Direction ("Stack direction") {
+        Row => "row",
+        Column => "column",
+    }
+);
+
+options!(
+    /// Spacing between a [`Stack`](crate::Stack)'s children.
+    Gap ("Stack gap") {
+        None => "none",
+        Xs => "xs",
+        Sm => "sm",
+        Md => "md",
+        Lg => "lg",
+        Xl => "xl",
+    }
+);
+
+options!(
+    /// Cross-axis alignment (`align-items`).
+    Align ("Stack align") {
+        Start => "start",
+        Center => "center",
+        End => "end",
+        Stretch => "stretch",
+        Baseline => "baseline",
+    }
+);
+
+options!(
+    /// Main-axis distribution (`justify-content`).
+    Justify ("Stack justify") {
+        Start => "start",
+        Center => "center",
+        End => "end",
+        Between => "between",
+        Around => "around",
+        Evenly => "evenly",
+    }
+);
+
+options!(
+    /// A [`Card`](crate::Card)'s accent: `default` plus the status colors.
+    CardColor ("Card color") {
+        Default => "default",
+        Primary => "primary",
+        Success => "success",
+        Warning => "warning",
+        Danger => "danger",
+        Info => "info",
+    }
+);
+
+options!(
+    /// A [`ProgressBar`](crate::ProgressBar)'s fill color.
+    ProgressColor ("ProgressBar color") {
+        Primary => "primary",
+        Success => "success",
+        Warning => "warning",
+        Danger => "danger",
+        Info => "info",
+    }
+);
+
+options!(
+    /// Feedback severity (PHP `NotifyType`): `success`, `info`, `warning`, `danger`.
+    FeedbackType ("Alert type") {
+        Success => "success",
+        Info => "info",
+        Warning => "warning",
+        Danger => "danger",
+    }
+);
+
+options!(
+    /// A [`Link`](crate::Link)'s `target`.
+    LinkTarget ("Link target") {
+        SelfFrame => "_self",
+        Blank => "_blank",
+        Parent => "_parent",
+        Top => "_top",
+    }
+);
+
+options!(
+    /// A [`Toggle`](crate::Toggle)'s track color.
+    ToggleColor ("Toggle color") {
+        Primary => "primary",
+        Success => "success",
+        Warning => "warning",
+        Danger => "danger",
+    }
+);
+
+options!(
+    /// Where a [`Modal`](crate::Modal) enters from: centered, or a drawer from either side.
+    ModalVariant ("Modal variant") {
+        Center => "center",
+        Left => "left",
+        Right => "right",
+    }
+);
+
+options!(
+    /// A [`TextInput`](crate::TextInput)'s `type`.
+    InputType ("TextInput type") {
+        Text => "text",
+        Email => "email",
+        Password => "password",
+        Url => "url",
+        Tel => "tel",
+        Search => "search",
+        Number => "number",
+        Date => "date",
+        Time => "time",
+        DatetimeLocal => "datetime-local",
+        Month => "month",
+        Week => "week",
+        Color => "color",
+        Range => "range",
+    }
+);
