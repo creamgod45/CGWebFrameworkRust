@@ -390,10 +390,10 @@ dependencies = [
  "bytes",
  "form_urlencoded",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "http",
  "percent-encoding",
- "sha2",
+ "sha2 0.11.3",
  "time",
  "tracing",
 ]
@@ -867,9 +867,14 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 name = "cg-component"
 version = "0.1.0"
 dependencies = [
+ "hex",
+ "hmac 0.12.1",
  "laravel-rust",
  "scraper",
+ "serde",
  "serde_json",
+ "sha2 0.10.9",
+ "subtle",
 ]
 
 [[package]]
@@ -1241,6 +1246,7 @@ checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
 dependencies = [
  "block-buffer 0.10.4",
  "crypto-common 0.1.6",
+ "subtle",
 ]
 
 [[package]]
@@ -1693,7 +1699,16 @@ version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4aaa26c720c68b866f2c96ef5c1264b3e6f473fe5d4ce61cd44bbe913e553018"
 dependencies = [
- "hmac",
+ "hmac 0.13.0",
+]
+
+[[package]]
+name = "hmac"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e"
+dependencies = [
+ "digest 0.10.7",
 ]
 
 [[package]]
@@ -2299,7 +2314,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.3",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "http",
  "http-body",
  "http-body-util",
@@ -2336,7 +2351,7 @@ dependencies = [
  "serde_json",
  "serde_urlencoded",
  "sha1 0.11.0",
- "sha2",
+ "sha2 0.11.3",
  "shlex",
  "signal-hook",
  "sqlx",
@@ -2369,7 +2384,7 @@ dependencies = [
  "redis",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "thiserror",
  "tokio",
  "tracing",
@@ -2448,7 +2463,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.3",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "http",
  "http-body",
  "idna",
@@ -2462,7 +2477,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "sqlx",
  "thiserror",
  "tokio",
@@ -2531,7 +2546,7 @@ dependencies = [
  "anyhow",
  "futures-util",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "inertia-laravel-rust",
  "inventory",
  "laravel-rust-core",
@@ -2584,7 +2599,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.3",
  "hex",
- "hmac",
+ "hmac 0.13.0",
  "http",
  "http-body",
  "http-body-util",
@@ -2615,7 +2630,7 @@ dependencies = [
  "serde_json",
  "serde_urlencoded",
  "sha1 0.11.0",
- "sha2",
+ "sha2 0.11.3",
  "subtle",
  "sync_wrapper",
  "tempfile",
@@ -2690,7 +2705,7 @@ dependencies = [
  "base64 0.23.1",
  "bytes",
  "futures-util",
- "hmac",
+ "hmac 0.13.0",
  "inventory",
  "laravel-rust-core",
  "laravel-rust-http",
@@ -2790,7 +2805,7 @@ dependencies = [
  "libc",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "shlex",
  "tokio",
  "tracing",
@@ -2815,7 +2830,7 @@ dependencies = [
  "laravel-rust-queue",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "tokio",
  "ulid",
  "uuid",
@@ -3934,6 +3949,17 @@ checksum = "bbfa15b3dddfee50a0fff136974b3e1bde555604ba463834a7eb7deb6417705d"
 
 [[package]]
 name = "sha2"
+version = "0.10.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "digest 0.10.7",
+]
+
+[[package]]
+name = "sha2"
 version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
@@ -4080,7 +4106,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "smallvec",
  "thiserror",
  "time",
@@ -4120,7 +4146,7 @@ dependencies = [
  "quote",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "sqlx-core",
  "sqlx-mysql",
  "sqlx-postgres",
@@ -4151,7 +4177,7 @@ dependencies = [
  "percent-encoding",
  "serde",
  "sha1 0.11.0",
- "sha2",
+ "sha2 0.11.3",
  "sqlx-core",
  "thiserror",
  "time",
@@ -4178,7 +4204,7 @@ dependencies = [
  "futures-util",
  "hex",
  "hkdf",
- "hmac",
+ "hmac 0.13.0",
  "itoa",
  "log",
  "md-5",
@@ -4187,7 +4213,7 @@ dependencies = [
  "rand 0.10.4",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.3",
  "smallvec",
  "sqlx-core",
  "stringprep",

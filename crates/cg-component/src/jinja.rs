@@ -2,7 +2,7 @@ use std::str::FromStr;
 
 use laravel::view::ViewConfig;
 use laravel::view::minijinja::value::{Kwargs, ValueKind};
-use laravel::view::minijinja::{Environment, Error, ErrorKind, Value};
+use laravel::view::minijinja::{Environment, Error, ErrorKind, State, Value};
 
 use crate::Component;
 use crate::attributes::{AttributeValue, Attributes, validate_name};
@@ -29,6 +29,27 @@ pub fn add_functions(environment: &mut Environment<'static>) {
     environment.add_function("cg_badge", badge);
     environment.add_function("cg_button", button);
     environment.add_function("cg_icon", icon);
+    environment.add_function("cg_head", head);
+    environment.add_function("cg_html_attrs", html_attrs);
+}
+
+/// `cg_head()`: the CSRF, render-token and endpoint meta tags that
+/// [`share_head`](crate::runtime::share_head) prepared for this request. Empty without it.
+fn head(state: &State) -> Value {
+    shared_markup(state, crate::runtime::HEAD_VARIABLE)
+}
+
+/// `<html{{ cg_html_attrs() }}>`: ` data-cg-endpoints="m-…"`.
+fn html_attrs(state: &State) -> Value {
+    shared_markup(state, crate::runtime::HTML_ATTRIBUTE_VARIABLE)
+}
+
+fn shared_markup(state: &State, name: &str) -> Value {
+    let markup = state
+        .lookup(name)
+        .and_then(|value| value.as_str().map(str::to_owned))
+        .unwrap_or_default();
+    Value::from_safe_string(markup)
 }
 
 /// `cg_badge(label, color=, size=, icon=, rounded=, attrs={})`

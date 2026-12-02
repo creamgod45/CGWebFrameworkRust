@@ -1,0 +1,11 @@
+{
+    "name": "chartjs",
+    "label": "Chart.js",
+    "capabilities": [
+        "type:line", "type:area", "type:step", "type:column", "type:bar", "type:scatter",
+        "type:pie", "type:donut",
+        "zoom", "sync", "axes:y2", "cursor", "legend", "date-axis", "stacked", "palette",
+        "export:png", "export:jpg", "export:csv", "export:json",
+        "native", "hook"
+    ]
+}

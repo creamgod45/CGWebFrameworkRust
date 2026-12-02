@@ -7,7 +7,7 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**'],
+        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**', 'resources/js/cg/**'],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
     fmt: {
@@ -19,12 +19,14 @@ export default defineConfig({
             '**/*.md',
             'resources/views/**',
             'resources/css/cg-component.css',
+            'resources/js/cg/**',
+            'resources/js/cg-lang.json',
             'crates/*/tests/fixtures/**',
         ],
     },
     plugins: lazyPlugins(() => [
         laravel({
-            input: ['resources/js/app.tsx', 'resources/css/site.css'],
+            input: ['resources/js/app.tsx', 'resources/css/site.css', 'resources/js/site.js'],
             refresh: ['resources/views/**'],
             // The Rust server uses HTTP by default.
             detectTls: false,

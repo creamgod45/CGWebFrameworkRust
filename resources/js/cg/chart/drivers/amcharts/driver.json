@@ -1,0 +1,12 @@
+{
+    "name": "amcharts",
+    "label": "amCharts 5",
+    "capabilities": [
+        "type:line", "type:area", "type:step", "type:column", "type:bar", "type:scatter",
+        "type:pie", "type:donut", "type:gantt", "type:raw",
+        "zoom", "pan", "sync", "axes:y2", "cursor", "cursor:multi", "scrollbar",
+        "date-axis", "granularity", "marks", "labels", "stacked", "legend", "legend:values", "theme", "palette",
+        "export:png", "export:jpg", "export:svg", "export:pdf", "export:csv", "export:json", "export:xlsx", "export:print", "export:html",
+        "native", "hook"
+    ]
+}

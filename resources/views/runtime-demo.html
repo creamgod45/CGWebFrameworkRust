@@ -1,0 +1,64 @@
+{% extends "layouts/site.html" %}
+
+{% block title %}Runtime：render 與 Linker{% endblock %}
+
+{% block content %}
+<main class="mx-auto grid max-w-3xl gap-10 px-6 py-12">
+    <header class="grid gap-2">
+        <h1 class="text-3xl font-semibold">render 與 Linker</h1>
+        <p class="text-slate-600 dark:text-slate-300">
+            PHP 版 JavaScript runtime（<code>resources/js/cg</code>，原封不動同步過來）配上 Rust 的伺服器端：
+            片段渲染（<code>data-render-*</code>）與 Linker RPC（<code>data-linker-*</code>）。
+        </p>
+    </header>
+
+    <section class="grid gap-3"{{ render_object }}>
+        <h2 class="text-xl font-semibold">片段渲染</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+            載入後由 <code>data-render-auto</code> 取回；按鈕用一次性的 render token 重畫同一塊，內容沒變時伺服器回 <code>unchanged</code>。
+        </p>
+        <div id="clock"{{ clock_attrs }}>載入中…</div>
+        <div class="flex gap-2">{{ refresh_button }}{{ toast_button }}</div>
+    </section>
+
+    <section class="grid gap-3">
+        <h2 class="text-xl font-semibold">Linker</h2>
+        {% if counter_attrs is defined %}
+            <p class="text-sm text-slate-600 dark:text-slate-300">已用 {{ user_name }} 登入。</p>
+
+            <div class="grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"{{ counter_attrs }} data-state-init="count=0 step=1">
+                <h3 class="font-semibold">Stateful：計數器（狀態存在伺服器）</h3>
+                <p>目前：<output class="text-2xl font-semibold" data-state-text="count">0</output>（步長 <span data-state-text="step">1</span>）</p>
+                <div class="flex flex-wrap items-center gap-2">
+                    {{ increment }}
+                    <label class="flex items-center gap-2 text-sm">步長
+                        <input class="w-20 rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900" type="number" name="step" value="1" min="1" max="100"
+                               data-linker-call="setStep" data-linker-args="step" data-linker-on="change">
+                    </label>
+                    {{ reset }}
+                </div>
+            </div>
+
+            <div class="grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"{{ greeter_attrs }} data-state-init="greeting=">
+                <h3 class="font-semibold">Stateless：打招呼（每次呼叫用簽章網址）</h3>
+                <form class="flex items-center gap-2">
+                    <input class="rounded border border-slate-300 px-2 py-1 dark:border-slate-700 dark:bg-slate-900" name="name" placeholder="名字">
+                    {{ greet }}
+                </form>
+                <p data-state-text="greeting"></p>
+                <div id="greeter-clock"></div>
+            </div>
+        {% else %}
+            <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                Linker 端點需要登入。
+                {% if debug %}
+                    <form method="post" action="/runtime/login" class="mt-2">
+                        {{ csrf_field() }}
+                        <button class="font-medium underline">用示範帳號登入</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

@@ -6,6 +6,8 @@ use crate::models::User;
 use crate::routes;
 
 pub fn configure() -> ApplicationBuilder {
+    crate::cg::register();
+
     Application::configure()
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_schema(laravel::db::schema!("database/schema"))
@@ -25,7 +27,8 @@ pub fn configure() -> ApplicationBuilder {
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
-                    .append(example_middleware);
+                    .append(example_middleware)
+                    .append(cg_component::runtime::share_head);
             });
         })
 }

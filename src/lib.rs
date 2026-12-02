@@ -1,4 +1,5 @@
 mod app;
+pub mod cg;
 pub mod config;
 mod console;
 pub mod events;

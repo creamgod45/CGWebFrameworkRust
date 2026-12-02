@@ -1,0 +1,125 @@
+{
+  "en": {
+    "linker": {
+      "busy": "This operation is busy. Try again shortly.",
+      "conflict": "The data changed elsewhere. Reload to continue.",
+      "expired": "This screen has been idle too long. Reload and try again.",
+      "fatal": "Something went wrong. The error has been logged.",
+      "halted": "Halted by dd(); see the debug panel.",
+      "network": "Network error. This action may not have completed. Try again once you are back online.",
+      "not_found": "Not found.",
+      "offline": "You are offline. What you typed is still here; send it again once you are back online.",
+      "policy": "You are not allowed to do that.",
+      "referer": "This request did not come from an allowed page.",
+      "unauthenticated": "Please sign in first.",
+      "unavailable": "The server is temporarily unavailable. Please try again shortly.",
+      "unknown_method": "Unsupported operation.",
+      "unverified": "Please verify your email address first.",
+      "validation": "Please fix the highlighted fields."
+    },
+    "view": {
+      "notify": {
+        "actions": {
+          "abort": "Abort",
+          "cancel": "Cancel",
+          "confirm": "Confirm",
+          "confirm_again": "Click again to confirm",
+          "custom": "Run",
+          "dismiss": "Dismiss",
+          "rollback": "Roll back"
+        },
+        "form_errors": "There is a problem with this form",
+        "register_confirm": "Create the account with :email?"
+      },
+      "validation": {
+        "account": "Enter your username or email.",
+        "password": "Enter your password.",
+        "password_confirmation": "Confirm your password.",
+        "throttle": "Too many attempts. Try again in :seconds seconds.",
+        "throttled": "Too many attempts. Try again later."
+      }
+    }
+  },
+  "zh-HK": {
+    "linker": {
+      "busy": "此操作正在進行中。請稍後再試。",
+      "conflict": "資料已在其他地方變更。請重新載入以繼續。",
+      "expired": "此畫面已閒置太久。請重新載入並再試一次。",
+      "fatal": "發生錯誤。該錯誤已被記錄。",
+      "halted": "已在 dd() 中斷，內容見除錯面板。",
+      "network": "網絡連線失敗，這次操作可能未完成。恢復連線後請再試一次。",
+      "not_found": "找不到。",
+      "offline": "目前離線。已輸入的內容仍在畫面上，恢復連線後再提交即可。",
+      "policy": "你不被允許進行此操作。",
+      "referer": "此要求並非來自允許的頁面。",
+      "unauthenticated": "請先登入。",
+      "unavailable": "伺服器暫時無法回應，請稍後再試。",
+      "unknown_method": "不支援的操作。",
+      "unverified": "請先完成電郵驗證。",
+      "validation": "請修正已標示的欄位。"
+    },
+    "view": {
+      "notify": {
+        "actions": {
+          "abort": "中止",
+          "cancel": "取消",
+          "confirm": "確認",
+          "confirm_again": "再次點擊以確認",
+          "custom": "執行",
+          "dismiss": "忽略",
+          "rollback": "回滾"
+        },
+        "form_errors": "此表單出現問題",
+        "register_confirm": "建立帳戶：:email？"
+      },
+      "validation": {
+        "account": "輸入你的用戶名或電郵。",
+        "password": "輸入你的密碼。",
+        "password_confirmation": "確認你的密碼。",
+        "throttle": "嘗試次數過多。請在 :seconds 秒後再試。",
+        "throttled": "嘗試次數過多。稍後再試。"
+      }
+    }
+  },
+  "zh_TW": {
+    "linker": {
+      "busy": "操作忙碌中，請稍後再試。",
+      "conflict": "資料在別的地方被改過了，請重新整理。",
+      "expired": "這個畫面閒置太久了，請重新整理後再試一次。",
+      "fatal": "系統發生錯誤，已記錄。",
+      "halted": "已在 dd() 中斷，內容見除錯面板。",
+      "network": "網路連線失敗，這次操作可能沒有完成。恢復連線後請再試一次。",
+      "not_found": "找不到這筆資料。",
+      "offline": "目前離線。已輸入的內容還在畫面上，恢復連線後再送出即可。",
+      "policy": "沒有權限執行這個動作。",
+      "referer": "這個請求不是從允許的頁面發出的。",
+      "unauthenticated": "請先登入。",
+      "unavailable": "伺服器暫時無法回應，請稍後再試。",
+      "unknown_method": "不支援的操作。",
+      "unverified": "請先完成 Email 驗證。",
+      "validation": "有欄位需要修正。"
+    },
+    "view": {
+      "notify": {
+        "actions": {
+          "abort": "中止",
+          "cancel": "取消",
+          "confirm": "確認",
+          "confirm_again": "再按一次確認",
+          "custom": "執行",
+          "dismiss": "關閉",
+          "rollback": "復原"
+        },
+        "form_errors": "表單有問題",
+        "register_confirm": "將以 :email 建立帳號，確認無誤嗎？"
+      },
+      "validation": {
+        "account": "請輸入使用者名稱或電子信箱",
+        "password": "請輸入密碼",
+        "password_confirmation": "請再次輸入密碼",
+        "throttle": "嘗試次數過多，請在 :seconds 秒後再試。",
+        "throttled": "嘗試次數過多，請稍後再試。"
+      }
+    }
+  }
+}

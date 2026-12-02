@@ -25,6 +25,7 @@ mod html;
 mod icon;
 pub mod jinja;
 mod options;
+pub mod runtime;
 
 use laravel::view::Html;
 
