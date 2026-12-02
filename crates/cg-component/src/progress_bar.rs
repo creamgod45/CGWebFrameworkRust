@@ -1,8 +1,8 @@
 use std::fmt::Write;
 
 use crate::Component;
-use crate::attributes::{AttributeValue, Attributes};
 use crate::html::escape;
+use crate::node::{NodeParts, node_builders};
 use crate::options::{ProgressColor, Size};
 
 /// A determinate or indeterminate progress bar, rendering like
@@ -26,8 +26,10 @@ pub struct ProgressBar {
     suffix: String,
     color: ProgressColor,
     size: Size,
-    attributes: Attributes,
+    node: NodeParts,
 }
+
+node_builders!(ProgressBar, node);
 
 impl Default for ProgressBar {
     fn default() -> Self {
@@ -50,8 +52,15 @@ impl ProgressBar {
             suffix: String::new(),
             color: ProgressColor::Primary,
             size: Size::Md,
-            attributes: Attributes::default(),
+            node: NodeParts::default(),
         }
+    }
+
+    /// The accessible name (PHP `label()`).
+    #[must_use]
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = label.into();
+        self
     }
 
     /// The current value; without one the bar is indeterminate.
@@ -112,24 +121,6 @@ impl ProgressBar {
         self
     }
 
-    #[must_use]
-    pub fn attributes(mut self, attributes: Attributes) -> Self {
-        self.attributes.merge(attributes);
-        self
-    }
-
-    #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
-    }
-
-    #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
-        self
-    }
-
     /// Checks the rules PHP enforces when rendering.
     ///
     /// # Errors
@@ -174,10 +165,14 @@ struct Reading {
 }
 
 impl Component for ProgressBar {
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
+
     /// # Panics
     ///
     /// Panics when [`validate`](ProgressBar::validate) fails, as the PHP view throws.
-    fn write_html(&self, html: &mut String) {
+    fn write_markup(&self, html: &mut String) {
         if let Err(message) = self.validate() {
             panic!("{message}");
         }
@@ -186,7 +181,7 @@ impl Component for ProgressBar {
         let label = escape(&self.label);
 
         html.push_str("<div");
-        html.push_str(&self.attributes.render(&["cg-progress-bar-shell"]));
+        html.push_str(&self.node.render(&["cg-progress-bar-shell"]));
         html.push_str(" data-component=\"progress-bar\">");
 
         let shown_value = reading.as_ref().filter(|_| self.show_value);

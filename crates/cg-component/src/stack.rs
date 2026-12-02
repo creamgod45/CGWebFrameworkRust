@@ -1,6 +1,6 @@
 use crate::Component;
-use crate::attributes::{AttributeValue, Attributes};
 use crate::children::Children;
+use crate::node::{NodeParts, node_builders};
 use crate::options::{Align, Direction, Gap, Justify};
 
 /// A flex layout of components, rendering like `Stack/StackView.blade.php`.
@@ -19,8 +19,10 @@ pub struct Stack {
     align: Align,
     justify: Justify,
     wrap: bool,
-    attributes: Attributes,
+    node: NodeParts,
 }
+
+node_builders!(Stack, node);
 
 impl Default for Stack {
     fn default() -> Self {
@@ -38,7 +40,7 @@ impl Stack {
             align: Align::Stretch,
             justify: Justify::Start,
             wrap: false,
-            attributes: Attributes::default(),
+            node: NodeParts::default(),
         }
     }
 
@@ -46,6 +48,19 @@ impl Stack {
     pub fn push(mut self, child: impl Component) -> Self {
         self.children.push(&child);
         self
+    }
+
+    /// Replaces the children (PHP `components([...])`). Mixed types go in as
+    /// `Box<dyn Component>`.
+    #[must_use]
+    pub fn components<C: Component>(mut self, components: impl IntoIterator<Item = C>) -> Self {
+        self.children.replace(components);
+        self
+    }
+
+    #[must_use]
+    pub const fn get_components(&self) -> &Children {
+        &self.children
     }
 
     #[must_use]
@@ -77,28 +92,14 @@ impl Stack {
         self.wrap = wrap;
         self
     }
-
-    #[must_use]
-    pub fn attributes(mut self, attributes: Attributes) -> Self {
-        self.attributes.merge(attributes);
-        self
-    }
-
-    #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
-    }
-
-    #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
-        self
-    }
 }
 
 impl Component for Stack {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let direction = format!("cg-stack--{}", self.direction);
         let gap = format!("cg-stack--gap-{}", self.gap);
         let align = format!("cg-stack--align-{}", self.align);
@@ -108,7 +109,7 @@ impl Component for Stack {
         html.push_str("<div");
         html.push_str(
             &self
-                .attributes
+                .node
                 .render(&["cg-stack", &direction, &gap, &align, &justify, wrap]),
         );
         html.push_str(" data-component=\"stack\">");

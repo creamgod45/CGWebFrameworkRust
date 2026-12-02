@@ -13,6 +13,15 @@ pub struct Children {
 }
 
 impl Children {
+    /// Replaces the children with `children` (PHP `components([...])`). Mixed types go in as
+    /// `Box<dyn Component>`.
+    pub fn replace<C: Component>(&mut self, children: impl IntoIterator<Item = C>) {
+        *self = Self::default();
+        for child in children {
+            self.push(&child);
+        }
+    }
+
     pub fn push(&mut self, child: &impl Component) {
         child.write_html(&mut self.markup);
         self.count += 1;
@@ -30,19 +39,39 @@ impl Children {
 }
 
 impl Component for Html {
-    fn write_html(&self, html: &mut String) {
+    fn write_markup(&self, html: &mut String) {
         html.push_str(self.as_str());
     }
 }
 
 impl Component for Content {
-    fn write_html(&self, html: &mut String) {
+    fn write_markup(&self, html: &mut String) {
         html.push_str(&self.to_markup());
     }
 }
 
 impl Component for Children {
-    fn write_html(&self, html: &mut String) {
+    fn write_markup(&self, html: &mut String) {
         html.push_str(&self.markup);
+    }
+}
+
+impl<T: Component + ?Sized> Component for Box<T> {
+    fn write_markup(&self, html: &mut String) {
+        (**self).write_markup(html);
+    }
+
+    fn is_visible(&self) -> bool {
+        (**self).is_visible()
+    }
+}
+
+impl<T: Component + ?Sized> Component for &T {
+    fn write_markup(&self, html: &mut String) {
+        (**self).write_markup(html);
+    }
+
+    fn is_visible(&self) -> bool {
+        (**self).is_visible()
     }
 }

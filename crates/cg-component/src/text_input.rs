@@ -114,7 +114,11 @@ impl TextInput {
 }
 
 impl Component for TextInput {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.field.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let ids = self.field.ids();
         let field = &self.field;
 
@@ -159,7 +163,11 @@ impl Component for TextInput {
         open_wrapper(html, field, &[]);
         field.write_label(html, &ids);
         html.push_str("<input");
-        html.push_str(&attributes.render(&["cg-field__control", "cg-text-input"]));
+        html.push_str(
+            &field
+                .node
+                .render_with(&attributes, &["cg-field__control", "cg-text-input"]),
+        );
         html.push_str(" data-component=\"text-input\">");
         field.write_messages(html, &ids);
         html.push_str("</div>");
@@ -231,7 +239,11 @@ impl TextArea {
 }
 
 impl Component for TextArea {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.field.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let ids = self.field.ids();
         let field = &self.field;
 
@@ -268,7 +280,11 @@ impl Component for TextArea {
         open_wrapper(html, field, &[]);
         field.write_label(html, &ids);
         html.push_str("<textarea");
-        html.push_str(&attributes.render(&["cg-field__control", "cg-text-area"]));
+        html.push_str(
+            &field
+                .node
+                .render_with(&attributes, &["cg-field__control", "cg-text-area"]),
+        );
         html.push_str(" data-component=\"text-area\">");
         html.push_str(&escape(self.value.as_deref().unwrap_or_default()));
         html.push_str("</textarea>");

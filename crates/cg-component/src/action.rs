@@ -1,8 +1,8 @@
 use std::fmt::Write;
 
-use crate::attributes::Attributes;
 use crate::html::{Content, escape};
 use crate::icon::Icon;
+use crate::node::NodeParts;
 use crate::options::{Color, IconPosition, Size, Variant};
 
 /// What [`Button`](crate::Button) and [`Link`](crate::Link) share, as PHP's abstract `Action`.
@@ -17,7 +17,7 @@ pub(crate) struct ActionParts {
     pub disabled: bool,
     pub icon_only: bool,
     pub accessible_label: Option<String>,
-    pub attributes: Attributes,
+    pub node: NodeParts,
 }
 
 impl ActionParts {
@@ -32,7 +32,7 @@ impl ActionParts {
             disabled: false,
             icon_only: false,
             accessible_label: None,
-            attributes: Attributes::default(),
+            node: NodeParts::default(),
         }
     }
 
@@ -100,7 +100,16 @@ impl ActionParts {
 /// Builder methods every action has. `$parts` names the [`ActionParts`] field.
 macro_rules! action_builders {
     ($type:ty) => {
+        $crate::node::node_builders!($type, parts.node);
+
         impl $type {
+            /// Calls a method on the nearest Linker host (PHP `linkerCall()`); a method name
+            /// calls on click.
+            #[must_use]
+            pub fn linker_call(self, call: impl Into<$crate::LinkerCall>) -> Self {
+                self.attribute("data-linker-bind", call.into().to_attribute())
+            }
+
             #[must_use]
             pub const fn color(mut self, color: $crate::Color) -> Self {
                 self.parts.color = color;
@@ -179,25 +188,6 @@ macro_rules! action_builders {
             #[must_use]
             pub fn closes_modal(self, key: &str) -> Self {
                 self.state_set(key, false)
-            }
-
-            /// Merges a set of extra attributes, as PHP's `attributes([...])`.
-            #[must_use]
-            pub fn attributes(mut self, attributes: $crate::Attributes) -> Self {
-                self.parts.attributes.merge(attributes);
-                self
-            }
-
-            #[must_use]
-            pub fn attribute(mut self, name: &str, value: impl Into<$crate::AttributeValue>) -> Self {
-                self.parts.attributes.set(name, value);
-                self
-            }
-
-            #[must_use]
-            pub fn class(mut self, classes: &str) -> Self {
-                self.parts.attributes.add_classes(classes.split_whitespace());
-                self
             }
         }
     };

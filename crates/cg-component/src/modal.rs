@@ -2,11 +2,11 @@ use std::fmt::Write;
 
 use crate::Component;
 use crate::actions::{ActionComponent, Actions};
-use crate::attributes::{AttributeValue, Attributes};
 use crate::button::Button;
 use crate::children::Children;
 use crate::field::filled;
 use crate::html::{Content, escape, laravel_slug};
+use crate::node::{NodeParts, node_builders};
 use crate::options::{Color, ModalVariant, Size, Variant};
 
 /// A dialog opened and closed through client state, rendering like `Modal/ModalView.blade.php`
@@ -33,8 +33,10 @@ pub struct Modal {
     close_button: bool,
     body: Children,
     footer: Actions,
-    attributes: Attributes,
+    node: NodeParts,
 }
+
+node_builders!(Modal, node);
 
 impl Modal {
     /// `name` is the client state key that opens the modal.
@@ -61,7 +63,7 @@ impl Modal {
             close_button: true,
             body: Children::default(),
             footer: Actions::default(),
-            attributes: Attributes::default(),
+            node: NodeParts::default(),
         }
     }
 
@@ -116,6 +118,22 @@ impl Modal {
         self
     }
 
+    /// Replaces the body with one piece of content (PHP `body($content)`).
+    #[must_use]
+    pub fn body(mut self, content: impl Component) -> Self {
+        self.body = Children::default();
+        self.body.push(&content);
+        self
+    }
+
+    /// Replaces the body with several components (PHP `body([...])`). Mixed types go in as
+    /// `Box<dyn Component>`.
+    #[must_use]
+    pub fn components<C: Component>(mut self, components: impl IntoIterator<Item = C>) -> Self {
+        self.body.replace(components);
+        self
+    }
+
     #[must_use]
     pub fn action(mut self, action: impl ActionComponent) -> Self {
         self.footer = self.footer.push(action);
@@ -125,24 +143,6 @@ impl Modal {
     #[must_use]
     pub fn footer(mut self, actions: Actions) -> Self {
         self.footer = actions;
-        self
-    }
-
-    #[must_use]
-    pub fn attributes(mut self, attributes: Attributes) -> Self {
-        self.attributes.merge(attributes);
-        self
-    }
-
-    #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
-    }
-
-    #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
         self
     }
 
@@ -181,10 +181,14 @@ impl Modal {
 }
 
 impl Component for Modal {
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
+
     /// # Panics
     ///
     /// Panics when [`validate`](Modal::validate) fails.
-    fn write_html(&self, html: &mut String) {
+    fn write_markup(&self, html: &mut String) {
         if let Err(message) = self.validate() {
             panic!("{message}");
         }
@@ -195,7 +199,7 @@ impl Component for Modal {
 
         let variant = format!("cg-modal--{}", self.variant);
         html.push_str("<div");
-        html.push_str(&self.attributes.render(&["cg-modal", &variant]));
+        html.push_str(&self.node.render(&["cg-modal", &variant]));
         let _ = write!(
             html,
             " data-component=\"modal\" data-modal=\"{}\" data-modal-variant=\"{}\"",

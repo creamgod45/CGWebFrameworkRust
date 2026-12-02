@@ -2,13 +2,13 @@ use std::fmt::Write;
 
 use crate::Component;
 use crate::actions::{ActionComponent, Actions};
-use crate::attributes::{AttributeValue, Attributes};
 use crate::button::validate_state_key;
 use crate::card::present;
 use crate::html::{Content, escape, xxh128};
 use crate::icon::Icon;
+use crate::node::{NodeParts, node_builders};
 use crate::options::FeedbackType;
-use crate::runtime::{Allow, render_object};
+use crate::runtime::Allow;
 
 /// An inline feedback message, rendering like `Alert/AlertView.blade.php`.
 ///
@@ -28,14 +28,16 @@ pub struct Alert {
     dismissible: bool,
     close_label: String,
     visibility_key: String,
-    key: String,
-    attributes: Attributes,
+    seed: String,
+    node: NodeParts,
 }
+
+node_builders!(Alert, node);
 
 #[derive(Clone, Debug)]
 enum IconChoice {
     Auto,
-    Custom(Icon),
+    Custom(Box<Icon>),
     None,
 }
 
@@ -51,9 +53,15 @@ impl Alert {
             dismissible: false,
             close_label: "關閉通知".to_owned(),
             visibility_key: "visible".to_owned(),
-            key: format!("alert-{}", crate::html::next_instance()),
-            attributes: Attributes::default(),
+            seed: format!("alert-{}", crate::html::next_instance()),
+            node: NodeParts::default(),
         }
+    }
+
+    #[must_use]
+    pub fn message(mut self, message: impl Into<Content>) -> Self {
+        self.message = message.into();
+        self
     }
 
     #[must_use]
@@ -92,7 +100,7 @@ impl Alert {
     /// Replaces the icon chosen from the type (PHP renders it at the default `md` size).
     #[must_use]
     pub fn icon(mut self, icon: Icon) -> Self {
-        self.icon = IconChoice::Custom(icon);
+        self.icon = IconChoice::Custom(Box::new(icon));
         self
     }
 
@@ -144,36 +152,10 @@ impl Alert {
         self
     }
 
-    /// Seeds a dismissible alert's state scope. Without one each instance gets its own seed, as
-    /// PHP's object id; give a key when the scope must stay the same across requests.
-    #[must_use]
-    pub fn key(mut self, key: impl Into<String>) -> Self {
-        self.key = key.into();
-        self
-    }
-
-    #[must_use]
-    pub fn attributes(mut self, attributes: Attributes) -> Self {
-        self.attributes.merge(attributes);
-        self
-    }
-
-    #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
-    }
-
-    #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
-        self
-    }
-
     fn resolved_icon(&self) -> Option<Icon> {
         match &self.icon {
             IconChoice::None => None,
-            IconChoice::Custom(icon) => Some(icon.clone()),
+            IconChoice::Custom(icon) => Some((**icon).clone()),
             IconChoice::Auto => Some(Icon::new(match self.kind {
                 FeedbackType::Success => "check",
                 FeedbackType::Info => "info",
@@ -184,12 +166,17 @@ impl Alert {
     }
 
     fn state_scope(&self) -> String {
-        format!("alert-{}", &xxh128(&self.key)[..12])
+        let seed = self.node.key.as_deref().unwrap_or(&self.seed);
+        format!("alert-{}", &xxh128(seed)[..12])
     }
 }
 
 impl Component for Alert {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let (role, live) = if self.kind == FeedbackType::Danger {
             ("alert", "assertive")
         } else {
@@ -197,9 +184,15 @@ impl Component for Alert {
         };
         let visibility = escape(&self.visibility_key);
 
-        let mut attributes = self.attributes.clone();
+        let mut node = self.node.clone();
         if self.dismissible {
-            attributes.set("data-state-init", format!("{}=true", self.visibility_key));
+            node.set_render_object(&self.state_scope(), &[Allow::StateRead, Allow::StateWrite]);
+            node.attributes
+                .set("data-state-init", format!("{}=true", self.visibility_key));
+        }
+        let mut attributes = node.attributes.clone();
+        for owned in ["data-component", "role", "aria-live", "aria-atomic", "data-state-show"] {
+            attributes.remove(owned);
         }
 
         let kind = format!("cg-feedback--{}", self.kind);
@@ -211,9 +204,8 @@ impl Component for Alert {
         );
         if self.dismissible {
             let _ = write!(html, " data-state-show=\"{visibility}\"");
-            let scope = render_object(&self.state_scope(), &[Allow::StateRead, Allow::StateWrite]);
-            html.push_str(&scope.render(&[]));
         }
+        html.push_str(&node.interaction_html());
         html.push('>');
 
         if let Some(icon) = self.resolved_icon() {

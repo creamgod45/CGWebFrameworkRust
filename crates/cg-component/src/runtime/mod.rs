@@ -124,7 +124,8 @@ pub fn render_auto(name: &str, method: render::RenderMethod, params: &[(&str, &s
 fn set_params(attributes: &mut Attributes, params: &[(&str, &str)]) {
     for (name, value) in params {
         if !value.is_empty() {
-            attributes.set(&format!("data-param-{}", kebab(name)), *value);
+            // PHP `RenderAttributes::kebab`: `Str::kebab` keeps `_`, the attribute name doesn't.
+            attributes.set(&format!("data-param-{}", kebab(name).replace('_', "-")), *value);
         }
     }
 }

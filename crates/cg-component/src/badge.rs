@@ -1,7 +1,7 @@
 use crate::Component;
-use crate::attributes::{AttributeValue, Attributes};
 use crate::html::Content;
 use crate::icon::{Icon, IconInput};
+use crate::node::{NodeParts, node_builders};
 use crate::options::{Color, Size};
 
 /// A short status label, rendering like `Badge/BadgeView.blade.php`.
@@ -19,8 +19,10 @@ pub struct Badge {
     size: Size,
     icon: Option<Icon>,
     rounded: bool,
-    attributes: Attributes,
+    node: NodeParts,
 }
+
+node_builders!(Badge, node);
 
 impl Badge {
     #[must_use]
@@ -31,7 +33,7 @@ impl Badge {
             size: Size::Md,
             icon: None,
             rounded: true,
-            attributes: Attributes::default(),
+            node: NodeParts::default(),
         }
     }
 
@@ -59,35 +61,20 @@ impl Badge {
         self.rounded = rounded;
         self
     }
-
-    /// Merges a set of extra attributes, as PHP's `attributes([...])`.
-    #[must_use]
-    pub fn attributes(mut self, attributes: Attributes) -> Self {
-        self.attributes.merge(attributes);
-        self
-    }
-
-    #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
-    }
-
-    #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
-        self
-    }
 }
 
 impl Component for Badge {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let color = format!("cg-badge--{}", self.color);
         let size = format!("cg-badge--{}", self.size);
         let rounded = if self.rounded { "cg-badge--rounded" } else { "" };
 
         html.push_str("<span");
-        html.push_str(&self.attributes.render(&["cg-badge", &color, &size, rounded]));
+        html.push_str(&self.node.render(&["cg-badge", &color, &size, rounded]));
         html.push_str(" data-component=\"badge\">");
 
         if let Some(icon) = &self.icon {

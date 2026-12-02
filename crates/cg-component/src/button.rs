@@ -52,15 +52,6 @@ impl Button {
         self
     }
 
-    /// Calls a method on the nearest Linker host when clicked (PHP `linkerCall`).
-    #[must_use]
-    pub fn linker_call(self, method: &str) -> Self {
-        self.attribute(
-            "data-linker-bind",
-            crate::field::linker_binding(method, "click", None, None, true),
-        )
-    }
-
     /// Checks the rules PHP enforces when rendering: an icon-only button needs an icon and a
     /// plain-text accessible label.
     ///
@@ -73,10 +64,14 @@ impl Button {
 }
 
 impl Component for Button {
+    fn is_visible(&self) -> bool {
+        self.parts.node.visible
+    }
+
     /// # Panics
     ///
     /// Panics when [`validate`](Button::validate) fails, as the PHP view throws.
-    fn write_html(&self, html: &mut String) {
+    fn write_markup(&self, html: &mut String) {
         if let Err(message) = self.validate() {
             panic!("{message}");
         }
@@ -85,7 +80,7 @@ impl Component for Button {
         let classes: Vec<&str> = classes.iter().map(String::as_str).collect();
 
         html.push_str("<button");
-        html.push_str(&self.parts.attributes.render(&classes));
+        html.push_str(&self.parts.node.render(&classes));
         let _ = write!(html, " data-component=\"button\" type=\"{}\"", self.button_type);
 
         if let Some(name) = &self.name {

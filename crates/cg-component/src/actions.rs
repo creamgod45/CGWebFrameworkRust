@@ -1,7 +1,7 @@
 use crate::Component;
-use crate::attributes::{AttributeValue, Attributes};
 use crate::button::Button;
 use crate::children::Children;
+use crate::node::{NodeParts, node_builders};
 
 /// A component that may sit in an [`Actions`] group (PHP's `ActionComponent` contract).
 pub trait ActionComponent: Component {}
@@ -14,8 +14,10 @@ impl ActionComponent for crate::link::Link {}
 #[derive(Clone, Debug, Default)]
 pub struct Actions {
     children: Children,
-    attributes: Attributes,
+    node: NodeParts,
 }
+
+node_builders!(Actions, node);
 
 impl Actions {
     #[must_use]
@@ -37,24 +39,16 @@ impl Actions {
     pub const fn is_empty(&self) -> bool {
         self.children.is_empty()
     }
-
-    #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
-    }
-
-    #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
-        self
-    }
 }
 
 impl Component for Actions {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         html.push_str("<div");
-        html.push_str(&self.attributes.render(&["cg-schema", "cg-schema--actions"]));
+        html.push_str(&self.node.render(&["cg-schema", "cg-schema--actions"]));
         html.push_str(" role=\"group\" data-schema=\"actions\">");
         html.push_str(self.children.as_str());
         html.push_str("</div>");

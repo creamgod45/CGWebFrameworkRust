@@ -124,7 +124,11 @@ impl Select {
 }
 
 impl Component for Select {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.field.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let ids = self.field.ids();
         let field = &self.field;
         let selected = self.selected_values();
@@ -157,7 +161,7 @@ impl Component for Select {
         crate::text_input::open_wrapper(html, field, &[]);
         field.write_label(html, &ids);
         html.push_str("<select");
-        html.push_str(&attributes.render(&["cg-field__control", "cg-select"]));
+        html.push_str(&field.node.render_with(&attributes, &["cg-field__control", "cg-select"]));
         html.push_str(" data-component=\"select\">");
 
         let option = |html: &mut String, value: &str, label: &str, disabled: bool| {
@@ -234,6 +238,18 @@ impl SegmentedControl {
         self
     }
 
+    /// Adds `(value, label)` pairs in order (PHP `options([...])`).
+    ///
+    /// # Panics
+    ///
+    /// Panics when a value is empty.
+    #[must_use]
+    pub fn options<V: ToString, L: Into<Content>>(self, options: impl IntoIterator<Item = (V, L)>) -> Self {
+        options
+            .into_iter()
+            .fold(self, |control, (value, label)| control.option(value, label))
+    }
+
     #[must_use]
     pub fn selected(mut self, value: impl ToString) -> Self {
         self.selected = Some(value.to_string());
@@ -267,10 +283,14 @@ impl SegmentedControl {
 }
 
 impl Component for SegmentedControl {
+    fn is_visible(&self) -> bool {
+        self.field.node.visible
+    }
+
     /// # Panics
     ///
     /// Panics without options, as the PHP view throws.
-    fn write_html(&self, html: &mut String) {
+    fn write_markup(&self, html: &mut String) {
         assert!(!self.options.is_empty(), "SegmentedControl 至少需要一個 option。");
         let ids = self.field.ids();
         let field = &self.field;
@@ -335,7 +355,7 @@ impl Component for SegmentedControl {
             );
 
             html.push_str("<div class=\"cg-segmented-control__option\"><input");
-            html.push_str(&attributes.render(&["cg-segmented-control__input"]));
+            html.push_str(&field.node.render_with(&attributes, &["cg-segmented-control__input"]));
             let _ = write!(
                 html,
                 " data-segmented-option><label for=\"{}\" class=\"cg-segmented-control__label\">{}</label></div>",

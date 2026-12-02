@@ -111,10 +111,14 @@ impl Link {
 }
 
 impl Component for Link {
+    fn is_visible(&self) -> bool {
+        self.parts.node.visible
+    }
+
     /// # Panics
     ///
     /// Panics when [`validate`](Link::validate) fails, as the PHP view throws.
-    fn write_html(&self, html: &mut String) {
+    fn write_markup(&self, html: &mut String) {
         if let Err(message) = self.validate() {
             panic!("{message}");
         }
@@ -126,7 +130,7 @@ impl Component for Link {
         let classes: Vec<&str> = classes.iter().map(String::as_str).collect();
 
         if self.parts.disabled {
-            let mut attributes = self.parts.attributes.clone();
+            let mut attributes = self.parts.node.attributes.clone();
             for interaction in ["data-linker-bind", "data-state-set", "data-state-toggle"] {
                 attributes.remove(interaction);
             }
@@ -140,7 +144,7 @@ impl Component for Link {
             return;
         }
 
-        let mut attributes = self.parts.attributes.clone();
+        let mut attributes = self.parts.node.attributes.clone();
         if let Some(download) = &self.download
             && attributes.get("download").is_none()
         {
@@ -148,7 +152,7 @@ impl Component for Link {
         }
 
         html.push_str("<a");
-        html.push_str(&attributes.render(&classes));
+        html.push_str(&self.parts.node.render_with(&attributes, &classes));
         let _ = write!(
             html,
             " data-component=\"link\" href=\"{}\" target=\"{}\"",

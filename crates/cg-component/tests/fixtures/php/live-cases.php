@@ -14,6 +14,12 @@ use App\Component\Modal\Modal;
 use App\Component\Button\Button;
 use App\Component\Label\Label;
 use App\Schema\Actions;
+use App\Component\Badge\Badge;
+use App\Component\Stack\Stack;
+use App\Component\Card\Card;
+use App\Component\Card\CardController;
+use App\Component\Alert\Alert;
+use App\Component\ProgressBar\ProgressBar;
 $cases = [
  'link_new_tab' => Link::make('Docs', '/docs')->variant('ghost')->newTab()->rel('help')->icon('info', 'after'),
  'link_disabled' => Link::make('Gone', '/x')->disabled()->stateSet('a', 1),
@@ -33,6 +39,23 @@ $cases = [
  'modal_full' => Modal::make('edit_user', 'Edit user')->description('Change details')->variant('right')->static()->autofocus('#name')->body([TextInput::make('name', 'Name')])->footer([Button::make('Cancel')->closesModal('edit_user'), Link::make('Help', '/help')]),
  'modal_label_only' => Modal::make('peek.panel')->label('Preview')->closeButton(false)->body('Hello'),
  'label_hidden' => Label::make('Search', 'q')->visuallyHidden(),
+ 'node_hidden_badge' => Badge::make('Gone')->hidden(),
+ 'node_stack_skips_hidden' => Stack::make([Badge::make('A'), Badge::make('B')->visible(false), Badge::make('C')]),
+ 'node_render_blade_button' => Button::make('Reload')->renderObject('panel', ['render', 'state:read'])->renderBlade(CardController::class, 'components', ['pageSize' => 10, 'user_id' => 3], '#out'),
+ 'node_render_auto_stack' => Stack::make([Badge::make('Loading')])->attribute('id', 'report')->renderAuto(CardController::class, params: ['id' => 3]),
+ 'node_attribute_tokens' => Badge::make('T')->attribute('aria-describedby', 'a')->attributeTokens('aria-describedby', ['b', 'a', 'c']),
+ 'node_linker_call_full' => Button::make('Save')->linkerCall('save', args: ['id' => 3], extra: ['x' => 1], confirm: 'Sure?', debounce: 200, prevent: false),
+ 'node_linker_call_link' => Link::make('Open', '/x')->linkerCall('open')->renderObject('nav'),
+ 'node_disabled_link_drops_interactions' => Link::make('Off', '/x')->disabled()->renderObject('nav')->linkerCall('open'),
+ 'node_select_linker_call' => Select::make('sort')->options(['a' => 'A'])->linkerCall('sort', on: 'change', prevent: false)->renderObject('list'),
+ 'node_toggle_field_methods' => Toggle::make('dark', 'Dark mode')->required()->error('Pick')->state('theme.dark')->value('on')->uncheckedValue('off')->class('x')->renderObject('prefs'),
+ 'node_label_attributes' => Label::make('Name', 'n')->attributes(['data-x' => '1', 'class' => 'big'])->renderObject('lbl'),
+ 'node_card_key_title_body' => Card::make()->title('Later')->key('c-1')->body([Badge::make('X'), Badge::make('Y')])->renderObject('card-obj'),
+ 'node_alert_key_render_object' => Alert::make('Hi')->key('a-9')->renderObject('mine')->attribute('data-q', '1'),
+ 'node_alert_dismissible_overrides_object' => Alert::make('Hi')->key('a-9')->renderObject('mine')->dismissible(),
+ 'node_field_set_render_object' => FieldSet::make('L', [TextInput::make('a')])->key('fs')->renderObject('form-1')->attributeTokens('aria-label', 'x'),
+ 'node_modal_components' => Modal::make('m1', 'T')->body([Badge::make('A'), Badge::make('B')])->renderObject('modal-obj'),
+ 'node_progress_label' => ProgressBar::make()->label('Sync')->value(5)->renderObject('p'),
  'actions_with_link' => Actions::make([Button::make('Save'), Link::make('Cancel', '/back')->variant('outline')]),
 ];
 $out = [];

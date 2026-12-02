@@ -4,7 +4,7 @@ use crate::Component;
 use crate::attributes::AttributeValue;
 use crate::button::ButtonValue;
 use crate::field::{FieldParts, field_builders};
-use crate::html::{Content, escape};
+use crate::html::escape;
 use crate::options::{Size, ToggleColor};
 use crate::text_input::state_attributes;
 
@@ -105,12 +105,16 @@ impl Checkbox {
                 "aria-describedby",
             ],
         );
-        attributes.render(classes)
+        field.node.render_with(&attributes, classes)
     }
 }
 
 impl Component for Checkbox {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.field.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let ids = self.field.ids();
 
         crate::text_input::open_wrapper(html, &self.field, &["cg-choice-field"]);
@@ -138,6 +142,8 @@ pub struct Toggle {
     size: Size,
     inline: bool,
 }
+
+field_builders!(Toggle, "change", checkbox.field);
 
 impl Toggle {
     /// # Panics
@@ -171,26 +177,33 @@ impl Toggle {
         self
     }
 
-    /// Changes the inner checkbox: `value`, `checked`, `label`, `error`, ….
+    /// The submitted value when on (default `1`).
     #[must_use]
-    pub fn with(mut self, configure: impl FnOnce(Checkbox) -> Checkbox) -> Self {
-        self.checkbox = configure(self.checkbox);
+    pub fn value(mut self, value: impl Into<ButtonValue>) -> Self {
+        self.checkbox = self.checkbox.value(value);
+        self
+    }
+
+    /// The hidden input's value when off (default `0`); `None` drops the hidden input.
+    #[must_use]
+    pub fn unchecked_value(mut self, value: Option<ButtonValue>) -> Self {
+        self.checkbox = self.checkbox.unchecked_value(value);
         self
     }
 
     #[must_use]
-    pub fn label(self, label: impl Into<Content>) -> Self {
-        self.with(|checkbox| checkbox.label(label))
-    }
-
-    #[must_use]
-    pub fn checked(self, checked: bool) -> Self {
-        self.with(|checkbox| checkbox.checked(checked))
+    pub fn checked(mut self, checked: bool) -> Self {
+        self.checkbox = self.checkbox.checked(checked);
+        self
     }
 }
 
 impl Component for Toggle {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.checkbox.field.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let checkbox = &self.checkbox;
         let field = &checkbox.field;
         let ids = field.ids();

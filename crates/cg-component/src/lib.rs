@@ -34,6 +34,7 @@ mod icon;
 pub mod jinja;
 mod link;
 mod modal;
+mod node;
 mod options;
 mod progress_bar;
 pub mod runtime;
@@ -59,6 +60,7 @@ pub use icon::{Icon, IconDefinition, IconInput};
 pub use jinja::register;
 pub use link::Link;
 pub use modal::Modal;
+pub use node::{LinkerCall, NodeParts};
 pub use options::{
     Align, ButtonType, CardColor, Color, Direction, FeedbackType, Gap, IconPosition, IconSize, InputType, Justify,
     LinkTarget, ModalVariant, ProgressColor, Size, ToggleColor, Variant,
@@ -70,8 +72,20 @@ pub use text_input::{TextArea, TextInput};
 
 /// A component that writes its own markup.
 pub trait Component {
-    /// Appends the component's HTML to `html`.
-    fn write_html(&self, html: &mut String);
+    /// Appends the component's markup to `html`, whether or not it is visible.
+    fn write_markup(&self, html: &mut String);
+
+    /// `false` after `.visible(false)` / `.hidden(true)`: the component renders nothing.
+    fn is_visible(&self) -> bool {
+        true
+    }
+
+    /// Appends the component's HTML to `html`, or nothing when it is hidden (PHP `toHtml()`).
+    fn write_html(&self, html: &mut String) {
+        if self.is_visible() {
+            self.write_markup(html);
+        }
+    }
 
     /// The component's HTML, ready for a response, `View::with_html`, or another component.
     fn render(&self) -> Html {

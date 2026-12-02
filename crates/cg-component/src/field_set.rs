@@ -1,9 +1,9 @@
 use std::fmt::Write;
 
 use crate::Component;
-use crate::attributes::{AttributeValue, Attributes};
 use crate::children::Children;
 use crate::html::{Content, escape, next_instance, xxh128};
+use crate::node::{NodeParts, node_builders};
 
 /// A `<fieldset>` grouping fields in one to four columns, rendering like
 /// `FieldSet/FieldSetView.blade.php`.
@@ -22,9 +22,11 @@ pub struct FieldSet {
     disabled: bool,
     legend_hidden: bool,
     columns: u8,
-    key: String,
-    attributes: Attributes,
+    seed: String,
+    node: NodeParts,
 }
+
+node_builders!(FieldSet, node);
 
 impl FieldSet {
     /// # Panics
@@ -44,8 +46,8 @@ impl FieldSet {
             disabled: false,
             legend_hidden: false,
             columns: 1,
-            key: format!("instance-{}", next_instance()),
-            attributes: Attributes::default(),
+            seed: format!("instance-{}", next_instance()),
+            node: NodeParts::default(),
         }
     }
 
@@ -53,6 +55,19 @@ impl FieldSet {
     pub fn push(mut self, child: impl Component) -> Self {
         self.children.push(&child);
         self
+    }
+
+    /// Replaces the children (PHP `components([...])`). Mixed types go in as
+    /// `Box<dyn Component>`.
+    #[must_use]
+    pub fn components<C: Component>(mut self, components: impl IntoIterator<Item = C>) -> Self {
+        self.children.replace(components);
+        self
+    }
+
+    #[must_use]
+    pub const fn get_components(&self) -> &Children {
+        &self.children
     }
 
     /// # Panics
@@ -91,46 +106,27 @@ impl FieldSet {
         self.columns = columns;
         self
     }
-
-    /// Seeds the description's id, so it stays the same across renders.
-    #[must_use]
-    pub fn key(mut self, key: impl Into<String>) -> Self {
-        self.key = key.into();
-        self
-    }
-
-    #[must_use]
-    pub fn attributes(mut self, attributes: Attributes) -> Self {
-        self.attributes.merge(attributes);
-        self
-    }
-
-    #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
-    }
-
-    #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
-        self
-    }
 }
 
 impl Component for FieldSet {
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
+
     /// # Panics
     ///
     /// Panics without children, as the PHP view throws.
-    fn write_html(&self, html: &mut String) {
+    fn write_markup(&self, html: &mut String) {
         assert!(!self.children.is_empty(), "FieldSet 至少需要一個 Component。");
 
-        let description_id = self
-            .description
-            .as_ref()
-            .map(|_| format!("cg-fieldset-{}-description", &xxh128(&self.key)[..12]));
+        let description_id = self.description.as_ref().map(|_| {
+            format!(
+                "cg-fieldset-{}-description",
+                &xxh128(self.node.key.as_deref().unwrap_or(&self.seed))[..12]
+            )
+        });
 
-        let mut attributes = self.attributes.clone();
+        let mut attributes = self.node.attributes.clone();
         for owned in ["data-component", "disabled", "aria-describedby"] {
             attributes.remove(owned);
         }
@@ -145,6 +141,7 @@ impl Component for FieldSet {
         if let Some(id) = &description_id {
             let _ = write!(html, " aria-describedby=\"{id}\"");
         }
+        html.push_str(&self.node.interaction_html());
         let legend_class = if self.legend_hidden {
             "cg-fieldset__legend cg-visually-hidden"
         } else {

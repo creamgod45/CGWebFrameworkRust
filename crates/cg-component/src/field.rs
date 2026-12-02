@@ -3,6 +3,7 @@ use std::fmt::Write;
 use crate::Component;
 use crate::attributes::{AttributeValue, Attributes};
 use crate::html::{Content, escape};
+use crate::node::{NodeParts, node_builders};
 
 /// A `<label>`, rendering like `Label/LabelView.blade.php`.
 ///
@@ -18,8 +19,10 @@ pub struct Label {
     for_id: Option<String>,
     required: bool,
     visually_hidden: bool,
-    attributes: Attributes,
+    node: NodeParts,
 }
+
+node_builders!(Label, node);
 
 impl Label {
     #[must_use]
@@ -29,7 +32,7 @@ impl Label {
             for_id: None,
             required: false,
             visually_hidden: false,
-            attributes: Attributes::default(),
+            node: NodeParts::default(),
         }
     }
 
@@ -50,25 +53,17 @@ impl Label {
         self.visually_hidden = hidden;
         self
     }
-
-    #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
-    }
-
-    #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
-        self
-    }
 }
 
 impl Component for Label {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let hidden = if self.visually_hidden { "cg-visually-hidden" } else { "" };
         html.push_str("<label");
-        html.push_str(&self.attributes.render(&["cg-field__label", hidden]));
+        html.push_str(&self.node.render(&["cg-field__label", hidden]));
         if let Some(id) = &self.for_id {
             let _ = write!(html, " for=\"{}\"", escape(id));
         }
@@ -96,7 +91,7 @@ pub(crate) struct FieldParts {
     pub required: bool,
     pub disabled: bool,
     pub read_only: bool,
-    pub attributes: Attributes,
+    pub node: NodeParts,
 }
 
 /// The ids a field's markup links together.
@@ -133,7 +128,7 @@ impl FieldParts {
             required: false,
             disabled: false,
             read_only: false,
-            attributes: Attributes::default(),
+            node: NodeParts::default(),
         }
     }
 
@@ -193,36 +188,13 @@ impl FieldParts {
         for (name, value) in own {
             attributes.set(name, value);
         }
-        let mut extra = self.attributes.clone();
+        let mut extra = self.node.attributes.clone();
         for name in except {
             extra.remove(name);
         }
         attributes.merge(extra);
         attributes
     }
-}
-
-/// `data-linker-bind` for one trigger, in PHP `LinkerAttributes::bindingValue`'s key order.
-pub(crate) fn linker_binding(
-    method: &str,
-    on: &str,
-    args: Option<&str>,
-    debounce: Option<u32>,
-    prevent: bool,
-) -> String {
-    let mut binding = format!(r#"[{{"call":{},"on":{}"#, json(method), json(on));
-    if let Some(args) = args {
-        let _ = write!(binding, r#","args":{}"#, json(args));
-    }
-    if let Some(debounce) = debounce {
-        let _ = write!(binding, r#","debounce":{debounce}"#);
-    }
-    let _ = write!(binding, r#","prevent":{prevent}}}]"#);
-    binding
-}
-
-fn json(text: &str) -> String {
-    serde_json::Value::from(text).to_string()
 }
 
 /// Laravel's `blank()` negated, for strings.
@@ -276,10 +248,35 @@ pub(crate) fn valid_id(id: &str) -> bool {
 /// Builder methods every field has. `$event` is the default `live()` event.
 macro_rules! field_builders {
     ($type:ty, $event:literal) => {
+        $crate::field::field_builders!($type, $event, field);
+    };
+    ($type:ty, $event:literal, $($path:ident).+) => {
+        $crate::node::node_builders!($type, $($path).+.node);
+
         impl $type {
+            /// The field name (PHP `getName()`).
+            #[must_use]
+            pub fn get_name(&self) -> &str {
+                &self.$($path).+.name
+            }
+
+            /// The control's id: the one set with [`id`](Self::id), or `cg-field-<name>` (PHP
+            /// `getId()`).
+            #[must_use]
+            pub fn get_id(&self) -> String {
+                self.$($path).+.ids().id
+            }
+
+            /// Calls a method on the nearest Linker host (PHP `linkerCall()`); a method name
+            /// calls on click.
+            #[must_use]
+            pub fn linker_call(self, call: impl Into<$crate::LinkerCall>) -> Self {
+                self.attribute("data-linker-bind", call.into().to_attribute())
+            }
+
             #[must_use]
             pub fn label(mut self, label: impl Into<$crate::Content>) -> Self {
-                self.field.label = Some(label.into());
+                self.$($path).+.label = Some(label.into());
                 self
             }
 
@@ -292,38 +289,38 @@ macro_rules! field_builders {
             pub fn id(mut self, id: impl Into<String>) -> Self {
                 let id = id.into();
                 assert!($crate::field::valid_id(&id), "Field id 不合法 [{id}]。");
-                self.field.id = Some(id);
+                self.$($path).+.id = Some(id);
                 self
             }
 
             #[must_use]
             pub fn helper_text(mut self, text: impl Into<String>) -> Self {
-                self.field.helper_text = Some(text.into());
+                self.$($path).+.helper_text = Some(text.into());
                 self
             }
 
             /// A validation message (PHP reads it from the session's error bag).
             #[must_use]
             pub fn error(mut self, message: impl Into<String>) -> Self {
-                self.field.error = Some(message.into());
+                self.$($path).+.error = Some(message.into());
                 self
             }
 
             #[must_use]
             pub const fn required(mut self, required: bool) -> Self {
-                self.field.required = required;
+                self.$($path).+.required = required;
                 self
             }
 
             #[must_use]
             pub const fn disabled(mut self, disabled: bool) -> Self {
-                self.field.disabled = disabled;
+                self.$($path).+.disabled = disabled;
                 self
             }
 
             #[must_use]
             pub const fn read_only(mut self, read_only: bool) -> Self {
-                self.field.read_only = read_only;
+                self.$($path).+.read_only = read_only;
                 self
             }
 
@@ -339,33 +336,20 @@ macro_rules! field_builders {
             }
 
             /// Calls `method` on the nearest Linker host as the value changes, with the field name
-            /// as the argument and a 300 ms debounce (PHP `live()`).
+            /// as the argument and a 300 ms debounce (PHP `live()`). Use
+            /// [`linker_call`](Self::linker_call) for other arguments or timing.
             #[must_use]
             pub fn live(self, method: &str) -> Self {
-                let name = self.field.name.clone();
-                self.attribute(
-                    "data-linker-bind",
-                    $crate::field::linker_binding(method, $event, Some(&name), Some(300), false),
-                )
+                let call = $crate::LinkerCall::new(method)
+                    .on($event)
+                    .args(self.$($path).+.name.clone())
+                    .debounce(300)
+                    .prevent(false);
+                self.linker_call(call)
             }
 
-            #[must_use]
-            pub fn attributes(mut self, attributes: $crate::Attributes) -> Self {
-                self.field.attributes.merge(attributes);
-                self
-            }
 
-            #[must_use]
-            pub fn attribute(mut self, name: &str, value: impl Into<$crate::AttributeValue>) -> Self {
-                self.field.attributes.set(name, value);
-                self
-            }
 
-            #[must_use]
-            pub fn class(mut self, classes: &str) -> Self {
-                self.field.attributes.add_classes(classes.split_whitespace());
-                self
-            }
         }
     };
 }
@@ -390,17 +374,5 @@ mod tests {
     fn ids_are_slugs_of_the_name() {
         assert_eq!(slug("project_name"), "project-name");
         assert_eq!(slug("items[0][Name]"), "items-0-name");
-    }
-
-    #[test]
-    fn bindings_match_php() {
-        assert_eq!(
-            linker_binding("check", "input", Some("user.email"), Some(300), false),
-            r#"[{"call":"check","on":"input","args":"user.email","debounce":300,"prevent":false}]"#
-        );
-        assert_eq!(
-            linker_binding("toggle", "click", None, None, true),
-            r#"[{"call":"toggle","on":"click","prevent":true}]"#
-        );
     }
 }

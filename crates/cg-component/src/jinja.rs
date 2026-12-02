@@ -559,18 +559,20 @@ fn select(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     Ok(safe(&select))
 }
 
-fn apply_checkbox(mut checkbox: Checkbox, kwargs: &Kwargs) -> Result<Checkbox, Error> {
-    if let Some(value) = kwargs.get::<Option<Value>>("value")? {
-        checkbox = checkbox.value(button_value(&value));
-    }
-    if kwargs.has("unchecked_value") {
-        let unchecked: Value = kwargs.get("unchecked_value")?;
-        checkbox = checkbox.unchecked_value((!unchecked.is_none()).then(|| button_value(&unchecked)));
-    }
-    if let Some(checked) = kwargs.get::<Option<bool>>("checked")? {
-        checkbox = checkbox.checked(checked);
-    }
-    Ok(checkbox)
+/// `value=`, `unchecked_value=` (`none` drops the hidden input) and `checked=`.
+macro_rules! apply_checkbox_options {
+    ($checkbox:ident, $kwargs:ident) => {
+        if let Some(value) = $kwargs.get::<Option<Value>>("value")? {
+            $checkbox = $checkbox.value(button_value(&value));
+        }
+        if $kwargs.has("unchecked_value") {
+            let unchecked: Value = $kwargs.get("unchecked_value")?;
+            $checkbox = $checkbox.unchecked_value((!unchecked.is_none()).then(|| button_value(&unchecked)));
+        }
+        if let Some(checked) = $kwargs.get::<Option<bool>>("checked")? {
+            $checkbox = $checkbox.checked(checked);
+        }
+    };
 }
 
 /// `cg_checkbox(name, value=, unchecked_value=, checked=, …field options)`. `unchecked_value=none`
@@ -578,18 +580,16 @@ fn apply_checkbox(mut checkbox: Checkbox, kwargs: &Kwargs) -> Result<Checkbox, E
 fn checkbox(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
     let mut checkbox = Checkbox::new(field_name(name)?);
     apply_field_options!(checkbox, kwargs);
-    let checkbox = apply_checkbox(checkbox, &kwargs)?;
+    apply_checkbox_options!(checkbox, kwargs);
     kwargs.assert_all_used()?;
     Ok(safe(&checkbox))
 }
 
 /// `cg_toggle(name, color=, size=, inline=, …checkbox options)`
 fn toggle(name: &str, kwargs: Kwargs) -> Result<Value, Error> {
-    let mut checkbox = Checkbox::new(field_name(name)?);
-    apply_field_options!(checkbox, kwargs);
-    let checkbox = apply_checkbox(checkbox, &kwargs)?;
-
-    let mut toggle = Toggle::new(name).with(|_| checkbox);
+    let mut toggle = Toggle::new(field_name(name)?);
+    apply_field_options!(toggle, kwargs);
+    apply_checkbox_options!(toggle, kwargs);
     if let Some(color) = kwargs.get::<Option<&str>>("color")? {
         toggle = toggle.color(parse(color)?);
     }

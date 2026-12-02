@@ -2,12 +2,12 @@ use std::fmt::Write;
 
 use crate::Component;
 use crate::actions::{ActionComponent, Actions};
-use crate::attributes::{AttributeValue, Attributes};
 use crate::children::Children;
 use crate::html::{Content, escape};
+use crate::node::{NodeParts, node_builders};
 use crate::options::CardColor;
+use crate::runtime::Allow;
 use crate::runtime::linker::{Args, LinkerComponent, LinkerContext, LinkerMount, LinkerResponse};
-use crate::runtime::{Allow, render_object};
 use crate::safe_url;
 
 /// A titled surface with body content and actions, rendering like `Card/CardView.blade.php`.
@@ -32,12 +32,13 @@ pub struct Card {
     heading_level: u8,
     collapsible: bool,
     collapsed: bool,
-    linker: Option<Attributes>,
-    key: Option<String>,
+    server_controlled: bool,
     body: Children,
     actions: Actions,
-    attributes: Attributes,
+    node: NodeParts,
 }
+
+node_builders!(Card, node);
 
 impl Card {
     #[must_use]
@@ -59,12 +60,17 @@ impl Card {
             heading_level: 3,
             collapsible: false,
             collapsed: false,
-            linker: None,
-            key: None,
+            server_controlled: false,
             body: Children::default(),
             actions: Actions::default(),
-            attributes: Attributes::default(),
+            node: NodeParts::default(),
         }
+    }
+
+    #[must_use]
+    pub fn title(mut self, title: impl Into<Content>) -> Self {
+        self.title = Some(title.into());
+        self
     }
 
     #[must_use]
@@ -126,6 +132,22 @@ impl Card {
         self
     }
 
+    /// Replaces the body with one piece of content (PHP `body($content)`).
+    #[must_use]
+    pub fn body(mut self, content: impl Component) -> Self {
+        self.body = Children::default();
+        self.body.push(&content);
+        self
+    }
+
+    /// Replaces the body with several components (PHP `body([...])`). Mixed types go in as
+    /// `Box<dyn Component>`.
+    #[must_use]
+    pub fn components<C: Component>(mut self, components: impl IntoIterator<Item = C>) -> Self {
+        self.body.replace(components);
+        self
+    }
+
     #[must_use]
     pub fn action(mut self, action: impl ActionComponent) -> Self {
         self.actions = self.actions.push(action);
@@ -143,7 +165,7 @@ impl Card {
     pub fn collapsible(mut self, collapsible: bool, collapsed: bool) -> Self {
         self.collapsible = collapsible;
         self.collapsed = collapsed;
-        self.linker = None;
+        self.server_controlled = false;
         self
     }
 
@@ -158,67 +180,95 @@ impl Card {
     pub fn server_collapsible(mut self, collapsed: bool, mount: &LinkerMount) -> Self {
         self.collapsible = true;
         self.collapsed = collapsed;
-        self.linker = Some(mount.attributes.clone());
+        self.server_controlled = true;
+        self.node.set_linker(mount, false);
         self
     }
 
-    /// `data-component-key`; a collapsible card also uses it as its state scope. Without one, a
-    /// collapsible card derives it from the title, as in PHP.
+    /// Whether `url` may be a card link: relative, `http`, `https`, `mailto` or `tel`.
     #[must_use]
-    pub fn key(mut self, key: impl Into<String>) -> Self {
-        self.key = Some(key.into());
-        self
-    }
-
-    #[must_use]
-    pub fn attributes(mut self, attributes: Attributes) -> Self {
-        self.attributes.merge(attributes);
-        self
+    pub fn is_safe_url(url: &str) -> bool {
+        safe_url::link(url)
     }
 
     #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
+    pub const fn get_title(&self) -> Option<&Content> {
+        self.title.as_ref()
     }
 
     #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
-        self
+    pub const fn get_description(&self) -> Option<&Content> {
+        self.description.as_ref()
     }
 
-    fn resolved_key(&self) -> Option<String> {
-        if self.key.is_some() || !self.collapsible {
-            return self.key.clone();
+    #[must_use]
+    pub fn get_url(&self) -> Option<&str> {
+        self.url.as_deref()
+    }
+
+    #[must_use]
+    pub fn get_image(&self) -> Option<&str> {
+        self.image.as_deref()
+    }
+
+    #[must_use]
+    pub const fn get_body(&self) -> &Children {
+        &self.body
+    }
+
+    #[must_use]
+    pub const fn get_actions(&self) -> &Actions {
+        &self.actions
+    }
+
+    #[must_use]
+    pub const fn is_collapsible(&self) -> bool {
+        self.collapsible
+    }
+
+    #[must_use]
+    pub const fn is_collapsed(&self) -> bool {
+        self.collapsed
+    }
+
+    #[must_use]
+    pub const fn is_collapse_server_controlled(&self) -> bool {
+        self.server_controlled
+    }
+
+    /// The node with the state scope a collapsible card adds (PHP `ensureStateScope`): a key
+    /// derived from the title when none was set, and a render object under that key.
+    fn rendered_node(&self) -> NodeParts {
+        let mut node = self.node.clone();
+        if self.collapsible {
+            let key = node.key.clone().unwrap_or_else(|| self.derived_key());
+            node.set_render_object(&key, &[Allow::StateRead, Allow::StateWrite]);
+            node.attributes
+                .set("data-state-init", format!("collapsed={}", self.collapsed));
+            node.key = Some(key);
         }
+        node
+    }
 
+    fn derived_key(&self) -> String {
         let seed = self.title.as_ref().map(Content::as_source).unwrap_or_default();
-        Some(format!("card-{}", &crate::html::xxh128(seed)[..10]))
+        format!("card-{}", &crate::html::xxh128(seed)[..10])
     }
 }
 
 impl Component for Card {
-    fn write_html(&self, html: &mut String) {
-        let key = self.resolved_key();
-        let mut attributes = self.attributes.clone();
-        if self.collapsible {
-            attributes.set("data-state-init", format!("collapsed={}", self.collapsed));
-        }
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
 
+    fn write_markup(&self, html: &mut String) {
+        let node = self.rendered_node();
         let color = format!("cg-card--{}", self.color);
         html.push_str("<article");
-        html.push_str(&attributes.render(&["cg-card", &color]));
+        html.push_str(&node.attributes.render(&["cg-card", &color]));
         html.push_str(" data-component=\"card\"");
-        if let Some(key) = &key {
-            let _ = write!(html, " data-component-key=\"{}\"", escape(key));
-        }
-        if let (true, Some(key)) = (self.collapsible, &key) {
-            html.push_str(&render_object(key, &[Allow::StateRead, Allow::StateWrite]).render(&[]));
-        }
-        if let Some(linker) = &self.linker {
-            html.push_str(&linker.render(&[]));
-        }
+        html.push_str(&node.key_html());
+        html.push_str(&node.interaction_html());
         html.push('>');
 
         if let Some(image) = &self.image {
@@ -251,7 +301,7 @@ impl Component for Card {
         html.push_str("</div>");
 
         if self.collapsible {
-            let trigger = if self.linker.is_some() {
+            let trigger = if self.server_controlled {
                 "data-linker-call=\"toggle\""
             } else {
                 "data-state-toggle=\"collapsed\""
@@ -338,7 +388,7 @@ mod tests {
     }
 
     fn mount() -> LinkerMount {
-        let mut attributes = Attributes::default();
+        let mut attributes = crate::Attributes::default();
         attributes.set("data-linker", "card");
         attributes.set("data-linker-instance", "i-1");
         LinkerMount { attributes }
