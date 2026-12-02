@@ -1,0 +1,42 @@
+{% extends "layouts.site" %}
+
+{% block title %}cg-component · Rust{% endblock %}
+
+{% block content %}
+    <main class="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-12">
+        <header class="flex flex-col gap-2">
+            <h1 class="text-2xl font-semibold">cg-component for Laravel Rust</h1>
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+                元件在 Rust 端直接輸出 HTML，結構與 PHP 版 snapshot 相同，樣式來自共用的 cg-component.css。
+            </p>
+        </header>
+
+        <section class="flex flex-col gap-3">
+            <h2 class="text-lg font-medium">樣板函式</h2>
+            <div class="flex flex-wrap items-center gap-2">
+                {{ cg_badge("Component", color="primary") }}
+                {{ cg_badge("Draft", color="warning", icon="warning") }}
+                {{ cg_badge("Square", rounded=false) }}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                {{ cg_button("儲存設定", icon="check") }}
+                {{ cg_button("下一步", variant="outline", icon="chevron-right", icon_position="after") }}
+                {{ cg_button("關閉", variant="ghost", color="neutral", size="sm", icon="x", icon_only=true) }}
+                {{ cg_button("停用", disabled=true) }}
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-3">
+            <h2 class="text-lg font-medium">Rust builder + 查詢字串狀態</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+                目前選擇：{{ cg_badge(selected, color=selected) }}（狀態存在 <code>?color=</code>，不需要 JavaScript）
+            </p>
+            <form method="GET" action="/components" class="flex flex-wrap gap-2">
+                {{ color_picker }}
+            </form>
+            <div class="flex flex-wrap items-center gap-2">
+                {{ color_badges }}
+            </div>
+        </section>
+    </main>
+{% endblock %}

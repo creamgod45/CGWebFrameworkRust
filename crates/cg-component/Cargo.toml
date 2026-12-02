@@ -1,0 +1,15 @@
+[package]
+name = "cg-component"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Server-rendered CG components for Laravel for Rust, emitting the same HTML as the PHP cg-component package."
+license = "MIT"
+publish = false
+
+[dependencies]
+laravel-rust = { version = "0.1", default-features = false, features = ["minijinja"] }
+serde_json = "1"
+
+[dev-dependencies]
+scraper = "0.24"

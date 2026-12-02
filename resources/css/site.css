@@ -1,0 +1,15 @@
+/* 伺服器端渲染頁面（resources/views）的樣式入口 */
+@import 'tailwindcss';
+@import './cg-component.css';
+
+@source '../views';
+@source '../../src';
+
+/* cg-component 的深色樣式跟 PHP 版一樣以 .dark class 切換 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}

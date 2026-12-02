@@ -1,0 +1,147 @@
+<section class="cg-cluster"
+         data-cluster="component-framework"
+         >
+    <header class="cg-cluster__header">
+        <h2 class="cg-cluster__title">CG Component Framework</h2>
+    </header>
+
+    <nav class="cg-cluster__navigation" aria-label="CG Component Framework">
+                                    <a href="/component-catalog?page=overview"
+                                      data-page-link="overview">架構總覽</a>
+                                                <a href="/component-catalog?page=fields"
+                    aria-current="page" class="is-active"                    data-page-link="fields">表單組合</a>
+                                                <a href="/component-catalog?page=interactions"
+                                      data-page-link="interactions">動作與互動</a>
+                                                <a href="/component-catalog?page=catalog"
+                                      data-page-link="catalog">Component Catalog</a>
+                        </nav>
+
+            <div class="cg-cluster__page" data-active-page="fields">
+            <main class="cg-page"
+      data-page="fields"
+      >
+    <header class="cg-page__header">
+        <h1 class="cg-page__title">表單組合</h1>
+    </header>
+
+    <div class="cg-page__schemas">
+        <form class="cg-schema cg-schema--form"
+          method="GET"                               >
+                        <fieldset class="cg-fieldset cg-fieldset--columns-2"
+          data-component="field-set"            aria-describedby="cg-fieldset-0cc729b0d87c-description"           >
+    <legend class="cg-fieldset__legend">專案設定</legend>
+            <div id="cg-fieldset-0cc729b0d87c-description" class="cg-fieldset__description">同一個 Form 可自由堆疊任意數量的 Field Component。</div>
+        <div class="cg-fieldset__content"><div class="cg-field " data-field="project_name">
+            <label class="cg-field__label"
+        for="cg-field-project-name"        >
+    專案名稱
+            <span class="cg-field__required" aria-hidden="true">*</span>
+    </label>
+
+
+    <input class="cg-field__control cg-text-input" type="text" id="cg-field-project-name" name="project_name" placeholder="例如：Customer Portal" required=""
+           data-component="text-input"
+           >
+
+        </div>
+<div class="cg-field " data-field="locale">
+            <label class="cg-field__label"
+        for="cg-field-locale"        >
+    預設語系
+    </label>
+
+
+    <select class="cg-field__control cg-select" id="cg-field-locale" name="locale"
+              data-component="select"
+              >
+                                            <option value="zh-TW" selected>繁體中文</option>
+                                                <option value="en" >English</option>
+                        </select>
+
+        </div>
+<fieldset class="cg-field cg-segmented-control  cg-segmented-control--block  "
+          data-field="density" data-component="segmented-control"
+           >
+    <legend class="cg-segmented-control__legend">
+                    介面密度
+                    </legend>
+
+    <div class="cg-segmented-control__group cg-segmented-control__group--md">
+                                <div class="cg-segmented-control__option">
+                <input class="cg-segmented-control__input" type="radio" id="cg-field-density-0" name="density" value="comfortable" checked=""
+                       data-segmented-option
+                       >
+                <label for="cg-field-density-0" class="cg-segmented-control__label">
+                                            舒適
+                                    </label>
+            </div>
+                                <div class="cg-segmented-control__option">
+                <input class="cg-segmented-control__input" type="radio" id="cg-field-density-1" name="density" value="compact"
+                       data-segmented-option
+                       >
+                <label for="cg-field-density-1" class="cg-segmented-control__label">
+                                            緊湊
+                                    </label>
+            </div>
+            </div>
+
+        </fieldset>
+<div class="cg-field cg-toggle-field  "
+     data-field="notifications" data-toggle>
+            <input type="hidden" name="notifications"
+               value="0"
+               >
+
+    <div class="cg-toggle__row">
+        <input class="cg-toggle__input" type="checkbox" id="cg-field-notifications" name="notifications" value="1" checked="" role="switch"
+               data-component="toggle"                >
+        <label class="cg-toggle__track cg-toggle__track--primary cg-toggle__track--md"
+               for="cg-field-notifications" aria-hidden="true">
+            <span class="cg-toggle__thumb"></span>
+        </label>
+                    <label class="cg-field__label"
+        for="cg-field-notifications"        >
+    啟用狀態通知
+    </label>
+
+            </div>
+
+        </div>
+<div class="cg-field " data-field="notes">
+            <label class="cg-field__label"
+        for="cg-field-notes"        >
+    備註
+    </label>
+
+
+    <textarea class="cg-field__control cg-text-area" id="cg-field-notes" name="notes" rows="3"
+              data-component="text-area"
+              ></textarea>
+
+        </div>
+</div>
+</fieldset>
+<button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md"
+        data-component="button" type="button"
+                                        >
+            <svg class="cg-icon cg-icon--sm"
+     data-component="icon" data-icon="check"
+     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+     focusable="false"
+      aria-hidden="true"      >
+            <path d="M5 12.5l4 4L19 6.5" />
+    </svg>
+
+
+    <span class="cg-action__label ">儲存設定</span>
+
+    </button>
+
+    </form>
+
+    </div>
+</main>
+
+        </div>
+    </section>
