@@ -1,0 +1,162 @@
+{#- PHP resources/views/pages/test/dom-transport-pos.blade.php：二進位串流 POS 實驗頁 -#}
+{% extends "layouts/base-ui.html" %}
+
+{% block body %}
+    <style>
+        .pos-shell {
+            --pos-acid: #d7ff3f;
+            --pos-paper: #f4f0e5;
+            background:
+                radial-gradient(circle at 8% 0%, rgb(215 255 63 / 0.08), transparent 30rem),
+                #0d0e0c;
+        }
+        [data-pos-tone="citrus"] { color: #d7ff3f; background: #29320f; }
+        [data-pos-tone="berry"] { color: #ff7aa8; background: #351521; }
+        [data-pos-tone="ocean"] { color: #79dfff; background: #102a31; }
+        [data-pos-tone="clay"] { color: #ff9b71; background: #352017; }
+        .pos-receipt::after {
+            content: '';
+            position: absolute;
+            inset-inline: 0;
+            bottom: -10px;
+            height: 11px;
+            background: linear-gradient(135deg, var(--pos-paper) 5px, transparent 0) 0 0 / 10px 10px repeat-x,
+                        linear-gradient(225deg, var(--pos-paper) 5px, transparent 0) 0 0 / 10px 10px repeat-x;
+        }
+        .pos-scanline {
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 3px, rgb(255 255 255 / 0.018) 4px);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .pos-shell *, .pos-shell *::before, .pos-shell *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+
+    <main
+        class="pos-shell min-h-screen text-stone-200"
+        data-pos-app
+        data-stream-url="/test/dom-transport-pos/stream"
+        data-max-frame-bytes="{{ max_frame_bytes }}"
+        data-max-decoded-bytes="{{ max_decoded_bytes }}"
+        data-max-packets="{{ max_packets }}"
+        data-max-live-items="{{ max_live_items }}"
+        data-overscan-viewports="{{ overscan_viewports }}"
+        data-main-thread-budget-ms="{{ main_thread_budget_ms }}"
+    >
+        <header class="border-b border-white/10 bg-black/20 px-4 py-3 backdrop-blur md:px-6">
+            <div class="mx-auto flex max-w-[100rem] flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="grid size-11 place-items-center bg-[#d7ff3f] font-mono text-sm font-black text-black">CG</div>
+                    <div>
+                        <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-[#d7ff3f]">Binary stream lab</p>
+                        <h1 class="text-lg font-black tracking-tight text-white">NIGHT SHIFT / 網頁 POS</h1>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-wider text-stone-500">
+                    <span><i class="mr-2 inline-block size-1.5 rounded-full bg-lime-300 shadow-[0_0_10px_#d7ff3f]"></i>Local authenticated</span>
+                    <span>MessagePack frames · ≤ {{ main_thread_budget_ms }} ms slice</span>
+                    <span>DOM ≤ <b class="text-stone-200">{{ max_live_items }}</b> rows</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="mx-auto grid max-w-[100rem] gap-5 p-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:p-6">
+            <section class="min-w-0" aria-labelledby="catalog-title">
+                <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-stone-500">Catalog terminal</p>
+                        <h2 class="mt-1 text-2xl font-black tracking-tight text-white" id="catalog-title">掃貨台</h2>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-px overflow-hidden border border-white/10 bg-white/10 text-center font-mono text-[10px] uppercase">
+                        <div class="bg-[#151613] px-3 py-2"><span class="block text-stone-600">Packets</span><b class="text-[#d7ff3f]" data-pos-packets>0/0</b></div>
+                        <div class="bg-[#151613] px-3 py-2"><span class="block text-stone-600">Wire</span><b class="text-stone-200" data-pos-wire>0 B</b></div>
+                        <div class="bg-[#151613] px-3 py-2"><span class="block text-stone-600">Live nodes</span><b class="text-stone-200" data-pos-nodes>0</b></div>
+                    </div>
+                </div>
+
+                <div class="grid gap-3 border-y border-white/10 bg-[#121310] p-3 sm:grid-cols-[15rem_minmax(0,1fr)]">
+                    <label class="grid gap-1 font-mono text-[10px] uppercase tracking-wider text-stone-500">
+                        Store / warehouse
+                        <select class="h-11 border border-white/15 bg-black px-3 text-sm font-semibold normal-case text-stone-100 outline-none focus:border-[#d7ff3f]" data-pos-warehouse>
+                            {% for warehouse in warehouses %}
+                                <option value="{{ warehouse.id }}" {% if warehouse.id == default_warehouse %}selected{% endif %}>
+                                    {{ warehouse.code }} · {{ warehouse.name }}{{ ' [LIVE]' if warehouse.source == 'database' else '' }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label class="grid gap-1 font-mono text-[10px] uppercase tracking-wider text-stone-500">
+                        Search <span class="sr-only">商品</span>
+                        <span class="relative block">
+                            <input class="h-11 w-full border border-white/15 bg-black px-4 pr-16 text-sm font-semibold normal-case text-white outline-none placeholder:text-stone-700 focus:border-[#d7ff3f]" type="search" placeholder="咖啡、鍵盤、SKU…  按 / 聚焦" autocomplete="off" data-pos-search>
+                            <kbd class="absolute right-3 top-2.5 border border-white/10 px-2 py-1 text-[9px] text-stone-600">/</kbd>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="flex flex-wrap gap-2 border-b border-white/10 px-3 py-3" aria-label="快速分類">
+                    {% for query, label in [['', '全部'], ['咖啡', '咖啡吧'], ['烘焙', '烘焙'], ['桌面科技', '桌面科技'], ['居家', '居家']] %}
+                        <button class="border border-white/10 px-3 py-1.5 text-xs font-bold text-stone-400 transition hover:border-[#d7ff3f]/60 hover:text-white" type="button" data-pos-query="{{ query }}">{{ label }}</button>
+                    {% endfor %}
+                </div>
+
+                <div class="flex h-8 items-center justify-between border-b border-white/10 bg-black/30 px-3 font-mono text-[10px] uppercase tracking-wider">
+                    <span class="text-stone-500" data-pos-status aria-live="polite">Waiting</span>
+                    <span class="text-stone-600"><b class="text-stone-300" data-pos-loaded>0</b> items · <b class="text-stone-300" data-pos-time>0 ms</b></span>
+                </div>
+
+                <div class="pos-scanline relative h-[38rem] overflow-auto overscroll-contain border-b border-white/10 bg-[#171816]" tabindex="0" data-pos-viewport aria-label="商品清單">
+                    <div data-pos-top-spacer></div>
+                    <div data-pos-items role="list"></div>
+                    <div data-pos-bottom-spacer></div>
+                    <div class="absolute inset-0 grid place-items-center bg-[#171816]/90" data-pos-empty>
+                        <div class="text-center">
+                            <span class="mx-auto mb-3 block size-8 animate-pulse border-2 border-[#d7ff3f] border-t-transparent"></span>
+                            <p class="font-mono text-xs uppercase tracking-[0.2em] text-stone-500">Opening binary stream</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="lg:sticky lg:top-5 lg:self-start" aria-labelledby="cart-title">
+                <div class="pos-receipt relative bg-[#f4f0e5] p-5 text-[#26241f] shadow-[0_24px_70px_rgb(0_0_0/0.45)]">
+                    <div class="border-b-2 border-dashed border-stone-400 pb-4 text-center">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.35em] text-stone-500">Night shift market</p>
+                        <h2 class="mt-2 text-2xl font-black tracking-tight" id="cart-title">SALE TICKET</h2>
+                        <p class="mt-1 font-mono text-[10px] text-stone-500">DEMO ONLY · NO STOCK WRITE</p>
+                    </div>
+
+                    <div class="min-h-48 divide-y divide-dashed divide-stone-300 py-3" data-pos-cart-items>
+                        <p class="py-10 text-center font-mono text-xs text-stone-400" data-pos-cart-empty>掃描商品開始結帳</p>
+                    </div>
+
+                    <dl class="space-y-2 border-t-2 border-dashed border-stone-400 pt-4 font-mono text-xs tabular-nums">
+                        <div class="flex justify-between"><dt>SUBTOTAL</dt><dd data-pos-subtotal>NT$ 0</dd></div>
+                        <div class="flex justify-between text-stone-500"><dt>TAX 5%</dt><dd data-pos-tax>NT$ 0</dd></div>
+                        <div class="flex justify-between pt-2 text-xl font-black"><dt>TOTAL</dt><dd data-pos-total>NT$ 0</dd></div>
+                    </dl>
+
+                    <button class="mt-5 w-full bg-[#20211e] px-4 py-4 text-sm font-black uppercase tracking-[0.18em] text-[#d7ff3f] transition hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-40" type="button" data-pos-checkout disabled>
+                        Complete demo sale
+                    </button>
+
+                    <p class="mt-4 text-center font-mono text-[9px] uppercase tracking-wider text-stone-400" data-pos-receipt-status>
+                        Cart state remains in browser
+                    </p>
+                </div>
+
+                <div class="mt-5 border-l-2 border-[#d7ff3f] bg-[#171816] p-4 text-xs leading-5 text-stone-500">
+                    <strong class="block font-mono text-[10px] uppercase tracking-wider text-[#d7ff3f]">Experiment readout</strong>
+                    真實庫存優先；固定 corpus 補足。封包逐個解壓，畫面只保留可視商品。購物車不寫入伺服器。
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    {{ vite("resources/js/domTransport/pos-page.js") }}
+{% endblock %}

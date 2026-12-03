@@ -52,7 +52,7 @@ mod text_input;
 
 use laravel::view::Html;
 
-pub use actions::{ActionComponent, Actions};
+pub use actions::{ActionComponent, Actions, ButtonGroup};
 pub use alert::Alert;
 pub use attributes::{AttributeValue, Attributes};
 pub use badge::Badge;
@@ -79,7 +79,7 @@ pub use options::{
     ProgressColor, Size, ToggleColor, Variant,
 };
 pub use pagination::{Pagination, Paginator};
-pub use progress_bar::ProgressBar;
+pub use progress_bar::{ProgressBar, ProgressIndicator};
 pub use select::{SegmentedControl, Select};
 pub use stack::Stack;
 pub use structure::{Cluster, Page, Schema};

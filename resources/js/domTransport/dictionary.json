@@ -1,0 +1,22 @@
+{
+    "version": 1,
+    "fingerprint": "dom-transport-v1-20260903",
+    "tags": [
+        "div", "span", "p", "a", "button", "input", "label", "form",
+        "select", "option", "textarea", "ul", "li", "ol", "table", "thead",
+        "tbody", "tr", "th", "td", "section", "article", "header", "footer",
+        "main", "nav", "aside", "h1", "h2", "h3", "small", "strong",
+        "em", "img", "svg", "path", "template", "g", "defs", "circle",
+        "rect", "line", "polyline", "polygon", "linearGradient", "radialGradient", "clipPath", "foreignObject"
+    ],
+    "attributes": [
+        "class", "id", "name", "value", "type", "href", "src", "alt",
+        "title", "role", "style", "disabled", "checked", "selected", "required", "readonly",
+        "multiple", "placeholder", "for", "method", "action", "autocomplete", "min", "max",
+        "step", "rows", "cols", "tabindex", "aria-label", "aria-labelledby", "aria-describedby", "aria-invalid",
+        "data-linker", "data-linker-args", "data-linker-error", "data-state-bind", "data-state-text", "data-state-value",
+        "data-action", "data-id", "data-key", "data-loading", "data-target", "data-controller",
+        "viewBox", "fill", "stroke", "d", "preserveAspectRatio", "gradientUnits",
+        "markerWidth", "markerHeight", "refX", "refY"
+    ]
+}

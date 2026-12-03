@@ -2,8 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, calculator_demo, chart_demo, component_showcase, linker_test, locale, render_demo, runtime_demo, table_demo,
-    welcome,
+    auth, calculator_demo, chart_demo, component_demo, component_showcase, dom_transport, linker_test, locale,
+    render_demo, runtime_demo, shop_demo, table_demo, welcome,
 };
 use crate::models::User;
 
@@ -18,6 +18,16 @@ pub fn routes(route: &mut Router) {
     route.get("/calculator-demo", calculator_demo::index);
     route.get("/table-demo", table_demo::index);
     route.get("/chart-demo", chart_demo::index);
+    route.get("/component-catalog", component_demo::catalog);
+    route.get("/component-product-demo", component_demo::product);
+    route.get("/shop-demo", shop_demo::index);
+    route.get("/shop-demo/products/{slug}", shop_demo::product);
+    route.get("/shop-demo/cart", shop_demo::cart);
+    route.post("/shop-demo/cart/{slug}/add", shop_demo::add);
+    route.post("/shop-demo/cart/{slug}", shop_demo::update);
+    route.get("/shop-demo/checkout", shop_demo::checkout);
+    route.post("/shop-demo/checkout", shop_demo::place_order);
+    route.get("/shop-demo/complete", shop_demo::complete);
     route.get("/locale/{locale}", locale::switch);
 
     // PHP routes/auth.php: the PHP app's users log in with the same accounts.
@@ -151,6 +161,9 @@ pub fn routes(route: &mut Router) {
         route.post("/file-drop/remove", crate::filedrop::endpoints::remove);
         route.get("/file-drop/status", crate::filedrop::endpoints::status);
         route.get("/test/stateless-transfer", linker_test::stateless_transfer);
+        route.get("/test/dom-transport-benchmark", dom_transport::benchmark);
+        route.get("/test/dom-transport-pos", dom_transport::pos);
+        route.get("/test/dom-transport-pos/stream", dom_transport::stream);
     });
 
     // cg-component render and Linker endpoints, under the APP_KEY-derived prefix.

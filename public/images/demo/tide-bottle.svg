@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" role="img" aria-label="Tide 真空隨行瓶">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#451a03"/><stop offset="1" stop-color="#1c1917"/></linearGradient><linearGradient id="bottle" x2="1"><stop stop-color="#fef3c7"/><stop offset=".5" stop-color="#d6d3d1"/><stop offset="1" stop-color="#78716c"/></linearGradient></defs>
+  <rect width="960" height="720" rx="48" fill="url(#bg)"/><circle cx="480" cy="350" r="270" fill="#f59e0b" opacity=".12"/><ellipse cx="480" cy="610" rx="170" ry="34" fill="#0c0a09" opacity=".65"/>
+  <path d="M382 210c0-38 31-68 68-68h60c37 0 68 30 68 68v54c30 28 47 69 47 112v176c0 42-34 76-76 76H411c-42 0-76-34-76-76V376c0-43 17-84 47-112Z" fill="url(#bottle)"/>
+  <rect x="380" y="175" width="200" height="76" rx="30" fill="#292524"/><rect x="410" y="190" width="140" height="11" rx="5" fill="#78716c"/>
+  <path d="M370 365h220" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><text x="60" y="88" fill="#fde68a" font-family="system-ui" font-size="18" font-weight="700" letter-spacing="5">TIDE BOTTLE</text>
+</svg>

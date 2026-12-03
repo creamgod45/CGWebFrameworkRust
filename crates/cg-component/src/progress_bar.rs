@@ -227,6 +227,158 @@ impl Component for ProgressBar {
     }
 }
 
+/// A circular progress indicator (PHP `ProgressIndicator`, with `HasProgressValue`).
+///
+/// ```
+/// use cg_component::{Component, ProgressIndicator};
+///
+/// let html = ProgressIndicator::new("結帳進度").value(66.0).show_value(true).render();
+/// assert!(html.as_str().contains(r#"stroke-dashoffset="34""#));
+/// ```
+#[derive(Clone, Debug)]
+pub struct ProgressIndicator {
+    bar: ProgressBar,
+    color: ProgressColor,
+    size: &'static str,
+}
+
+impl ProgressIndicator {
+    #[must_use]
+    pub fn new(label: impl Into<String>) -> Self {
+        Self {
+            bar: ProgressBar::new(label),
+            color: ProgressColor::Primary,
+            size: "md",
+        }
+    }
+
+    #[must_use]
+    pub fn value(mut self, value: f64) -> Self {
+        self.bar = self.bar.value(value);
+        self
+    }
+
+    #[must_use]
+    pub fn range(mut self, min: f64, max: f64) -> Self {
+        self.bar = self.bar.range(min, max);
+        self
+    }
+
+    #[must_use]
+    pub fn show_value(mut self, show: bool) -> Self {
+        self.bar = self.bar.show_value(show);
+        self
+    }
+
+    #[must_use]
+    pub fn unit(mut self, suffix: impl Into<String>, prefix: impl Into<String>) -> Self {
+        self.bar = self.bar.unit(suffix, prefix);
+        self
+    }
+
+    #[must_use]
+    pub const fn color(mut self, color: ProgressColor) -> Self {
+        self.color = color;
+        self
+    }
+
+    /// # Panics
+    ///
+    /// Panics unless `sm`, `md`, `lg` or `xl`.
+    #[must_use]
+    pub fn size(mut self, size: &str) -> Self {
+        self.size = match size {
+            "sm" => "sm",
+            "md" => "md",
+            "lg" => "lg",
+            "xl" => "xl",
+            _ => panic!("ProgressIndicator size 只接受 sm、md、lg 或 xl。"),
+        };
+        self
+    }
+
+    /// Extra classes on the root (PHP `class()`).
+    #[must_use]
+    pub fn class(mut self, classes: &str) -> Self {
+        self.bar = self.bar.class(classes);
+        self
+    }
+}
+
+impl Component for ProgressIndicator {
+    fn is_visible(&self) -> bool {
+        self.bar.node.visible
+    }
+
+    /// # Panics
+    ///
+    /// Panics when the value is outside the range, as the PHP view throws.
+    fn write_markup(&self, html: &mut String) {
+        if let Err(message) = self.bar.validate() {
+            panic!("{message}");
+        }
+        let reading = self.bar.reading();
+        let color = format!("cg-progress-indicator--{}", self.color);
+        let size = format!("cg-progress-indicator--{}", self.size);
+        let mut classes = vec!["cg-progress-indicator", color.as_str(), size.as_str()];
+        if reading.is_none() {
+            classes.push("is-indeterminate");
+        }
+        let mut attributes = self.bar.node.attributes.clone();
+        for name in [
+            "data-component",
+            "role",
+            "aria-label",
+            "aria-valuemin",
+            "aria-valuemax",
+            "aria-valuenow",
+            "aria-valuetext",
+        ] {
+            attributes.remove(name);
+        }
+        let label = escape(&self.bar.label);
+        html.push_str("<div");
+        html.push_str(&attributes.render(&classes));
+        let _ = write!(
+            html,
+            " data-component=\"progress-indicator\" role=\"progressbar\" aria-label=\"{label}\" aria-valuemin=\"{}\" aria-valuemax=\"{}\"",
+            number(self.bar.min),
+            number(self.bar.max)
+        );
+        if let Some(reading) = &reading {
+            let _ = write!(
+                html,
+                " aria-valuenow=\"{}\" aria-valuetext=\"{}\"",
+                reading.value,
+                escape(&reading.display)
+            );
+        }
+        html.push_str(&self.bar.node.interaction_html());
+        html.push_str(
+            "><svg class=\"cg-progress-indicator__svg\" viewBox=\"0 0 36 36\" aria-hidden=\"true\">\
+             <circle class=\"cg-progress-indicator__track\" cx=\"18\" cy=\"18\" r=\"15.9155\" fill=\"none\" stroke-width=\"3\"></circle>\
+             <circle class=\"cg-progress-indicator__value\" cx=\"18\" cy=\"18\" r=\"15.9155\" fill=\"none\" stroke-width=\"3\" stroke-dasharray=\"100\"",
+        );
+        if let Some(reading) = &reading {
+            let _ = write!(html, " stroke-dashoffset=\"{}\"", php_float(100.0 - reading.percent));
+        }
+        html.push_str("></circle></svg>");
+        match reading.filter(|_| self.bar.show_value) {
+            Some(reading) => {
+                let _ = write!(
+                    html,
+                    "<span class=\"cg-progress-indicator__text\">{}</span>",
+                    escape(&reading.display)
+                );
+            }
+            None => {
+                let _ = write!(html, "<span class=\"cg-visually-hidden\">{label}</span>");
+            }
+        }
+        html.push_str("</div>");
+    }
+}
+
 /// PHP's `progressNumber`: `sprintf('%.10F')` with trailing zeros and dot trimmed.
 fn number(value: f64) -> String {
     let fixed = format!("{value:.10}");

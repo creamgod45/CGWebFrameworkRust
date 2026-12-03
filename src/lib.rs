@@ -3,6 +3,7 @@ pub mod cg;
 pub mod config;
 pub mod console;
 pub mod demo;
+pub mod dom_transport;
 pub mod events;
 pub mod filedrop;
 pub mod http;

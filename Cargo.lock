@@ -6,11 +6,17 @@ version = 4
 name = "CGWebFrameworkRust"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "cg-component",
+ "ego-tree",
+ "hex",
  "laravel-rust",
  "mimalloc",
+ "miniz_oxide",
+ "scraper",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "thiserror",
  "tokio",
  "tracing",
@@ -3791,6 +3797,7 @@ dependencies = [
  "ego-tree",
  "getopts",
  "html5ever",
+ "indexmap",
  "precomputed-hash",
  "selectors",
  "tendril",
