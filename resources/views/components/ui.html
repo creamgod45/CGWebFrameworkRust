@@ -1,0 +1,53 @@
+{#-
+    PHP resources/views/components/ui/*.blade.php 的 MiniJinja 版。
+
+    {% import "components/ui.html" as ui %}
+    {% call ui.modal("newTicket", "center", "標題", static=true) %}內容{% endcall %}
+-#}
+
+{#-
+    彈出視窗外殼（<x-ui.modal>）：遮罩（可點擊關閉）／面板（焦點落腳處）／關閉鈕。
+    開關不發請求 —— data-state-set，純客戶端狀態。要放在允許 state:read / state:write 的
+    renderObject 裡，而且跟觸發鈕在同一個物件：key 是照命名空間解析的。
+-#}
+{% macro modal(name, variant="center", title=none, static=false, focus=none) -%}
+{%- set title_id = ("cg-modal-title-" ~ (name | lower)) if title else none -%}
+<div class="cg-modal cg-modal--{{ variant }}"
+     data-modal="{{ name }}" data-modal-variant="{{ variant }}"
+     {%- if static %} data-modal-static=""{% endif %}
+     {%- if focus %} data-modal-focus="{{ focus }}"{% endif %} role="dialog" aria-modal="true"
+     {%- if title_id %} aria-labelledby="{{ title_id }}"{% endif %} tabindex="-1" hidden="">
+    <div class="cg-modal-backdrop" data-modal-dismiss></div>
+    <div class="cg-modal-panel" tabindex="-1">
+        <header class="cg-modal-head">
+            {% if title_id %}<h2 class="cg-modal-title" id="{{ title_id }}">{{ title }}</h2>{% else %}<span></span>{% endif %}
+            <button type="button" class="cg-modal-close" data-state-set="{{ name }}=false" aria-label="{{ __('view.modal.close') }}">&times;</button>
+        </header>
+        <div class="cg-modal-body">{{ caller() }}</div>
+    </div>
+</div>
+{%- endmacro %}
+
+{#-
+    精靈步驟頁首（<x-ui.wizard-steps>）：三種樣態全由客戶端狀態決定。
+    reached_key：伺服器版是 maxStep（驗過才打勾），本地版是 step（走過就打勾）。
+-#}
+{% macro wizard_steps(steps, reached_key="maxStep") -%}
+<ol class="cg-wizard-steps">
+    {% for step in steps %}
+        {%- set n = loop.index %}
+        <li class="cg-wizard-step"
+            data-state-is-class="step={{ n }}:is-current;
+                                 {{ reached_key }}>{{ n }}:is-done;
+                                 step>{{ n }}:is-past">
+            <button type="button" class="cg-wizard-step-button" data-state-set="step={{ n }}">
+                <span class="cg-wizard-step-mark" aria-hidden="true">{{ n }}</span>
+                <span class="cg-wizard-step-text">
+                    <span class="cg-wizard-step-label">{{ step.label }}</span>
+                    {% if step.hint %}<span class="cg-wizard-step-hint">{{ step.hint }}</span>{% endif %}
+                </span>
+            </button>
+        </li>
+    {% endfor %}
+</ol>
+{%- endmacro %}

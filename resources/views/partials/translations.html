@@ -1,0 +1,18 @@
+{#- PHP partials.translations：把語系檔導出成 window.trans，window.__() 的用法與 Blade 的 __() 一致 -#}
+<script>
+    window.locale = {{ locale | tojson }};
+    window.trans = {{ trans_export(translation_groups if translation_groups is defined else ['view', 'validation', 'auth', 'customer', 'file', 'note', 'issue', 'ticket', 'budget', 'linker']) | tojson }};
+    window.__ = function (key, replace) {
+        const line = String(key).split('.').reduce(
+            (carry, segment) => (carry === null || typeof carry !== 'object') ? null : (carry[segment] ?? null),
+            window.trans
+        );
+        if (typeof line !== 'string') {
+            return key;
+        }
+        return Object.entries(replace || {}).reduce(
+            (carry, [name, value]) => carry.replaceAll(':' + name, value),
+            line
+        );
+    };
+</script>

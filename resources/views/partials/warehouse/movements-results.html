@@ -1,0 +1,13 @@
+{#- 異動帳的結果表格：篩選、換頁時只換這一塊 -#}
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-100 text-left text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-4 py-3">異動單號／時間</th><th class="px-4 py-3">類型</th><th class="px-4 py-3">倉庫／品項</th><th class="px-4 py-3">批號</th><th class="px-4 py-3 text-right">異動量</th><th class="px-4 py-3 text-right">批次結餘</th><th class="px-4 py-3">操作人／備註</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+        {% for m in data.movements %}
+            <tr><td class="whitespace-nowrap px-4 py-3"><strong>{{ m.number }}</strong><br><span class="text-xs text-slate-500">{{ m.time }}</span></td><td class="px-4 py-3">{{ m.type }}</td><td class="px-4 py-3">{{ m.warehouse_code }} · {{ m.sku }}<br><span class="text-xs text-slate-500">{{ m.product }}</span></td><td class="px-4 py-3">{{ m.batch }}</td><td class="px-4 py-3 text-right text-base font-black {{ 'text-emerald-600' if m.delta > 0 else 'text-rose-600' }}">{{ m.delta_text }}</td><td class="px-4 py-3 text-right font-bold">{{ m.balance }}</td><td class="px-4 py-3">{{ m.creator }}<br><span class="text-xs text-slate-500">{{ m.note }}</span></td></tr>
+        {% else %}
+            <tr><td colspan="7" class="px-4 py-12 text-center text-slate-400">尚無異動紀錄</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    <div class="border-t border-slate-200 p-4">{{ data.pager | safe }}</div>
+</div>

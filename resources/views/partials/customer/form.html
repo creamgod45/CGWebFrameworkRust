@@ -1,0 +1,59 @@
+{#-
+    客戶表單（PHP partials/customer/form.blade.php），新增與編輯共用；customer 為 none 是新增。
+    表單自己一個命名空間：存檔成功後伺服器回 state.clear{scope:'customerForm'}。
+-#}
+{% import "components/forms.html" as forms %}
+{% set editing = customer is defined and customer %}
+<form id="customer-form" class="customer-form" method="POST" enctype="multipart/form-data"
+      action="{{ '/customer/update/' ~ customer.id if editing else '/customer/create' }}"
+      {{ cg_render_object("customerForm", ["render", "state:read", "state:write"]) }}
+      data-customer-id="{{ customer.id if editing else '' }}">
+    {{ csrf_field() }}
+    {% include "partials/form-errors.html" %}
+
+    <p class="customer-form-mode">
+        {{ __('customer.mode.edit', name=customer.name) if editing else __('customer.mode.create') }}
+    </p>
+
+    {% for field in ["name", "email", "phone", "address", "city", "state", "country", "zip_code"] %}
+        {{ forms.input_text(field, __('view.components.' ~ field), value=old(field, customer[field] if editing else none), attrs={"maxlength": "16"} if field == "zip_code" else none) }}
+    {% endfor %}
+
+    {#- FileDrop：完成後在容器內產生 <input type="hidden" name="avatar_file">；現有頭像以 chip 載入，移除走 removed_field #}
+    <div class="form-input-grid">
+        <label>{{ __('view.components.avatar') }}</label>
+        <div>
+            {{ file_drop("avatar_file",
+                single=true,
+                accept=["image/jpeg", "image/png", "image/webp", "image/bmp"],
+                max_size="10MB",
+                chunk="1MB",
+                behavior="manual",
+                dropzone=false,
+                layout="tag",
+                thumbnail=[160, 160, "cover"],
+                preview=[true, false, false],
+                existing=[{"id": none, "name": customer.avatar_name, "size": 0, "mime": "image/*", "url": customer.avatar_url}] if editing and customer.avatar_url else [],
+                removed_field="remove_avatar",
+                guard="strict") }}
+        </div>
+    </div>
+
+    {#- 無 JS 的退路：FileDrop 不會啟動，原生上傳與移除 checkbox 仍然可用 #}
+    <noscript>
+        {{ forms.input_file("avatar", __('view.components.avatar'), accept="image/png,image/jpeg,image/webp,image/bmp") }}
+        {% if editing and customer.avatar_url %}
+            {{ forms.input_checkbox("remove_avatar", __('view.components.avatar_remove')) }}
+        {% endif %}
+    </noscript>
+
+    {#- 送出走 linker；type="submit" 留給 noscript。表單不用送 id：伺服器記得現在在編輯誰 #}
+    <div class="form-input-grid">
+        <button type="submit" class="form-input-button full" data-linker-call="save" data-linker-args="form">
+            {{ __('customer.save') if editing else __('view.customer.submit') }}
+        </button>
+        {% if editing %}
+            <button type="button" class="form-input-button full" data-linker-call="reset">{{ __('customer.cancel') }}</button>
+        {% endif %}
+    </div>
+</form>

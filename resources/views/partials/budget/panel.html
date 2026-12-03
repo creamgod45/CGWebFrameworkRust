@@ -1,0 +1,25 @@
+{#- 預算頁的主體（PHP pages/budget/index 與 partials/budget/index 共用的那一段） -#}
+<div class="budget-page"
+     {{ linker_attrs }}
+     {{ cg_render_object("budgetForm", ["render", "state:read", "state:write"]) }}>
+    <header class="budget-header">
+        <h1 class="budget-title">{{ __('budget.index') }}</h1>
+        <p class="budget-subtitle">每月預算與實際支出，超過臨界點會在圖表上標示</p>
+    </header>
+
+    <section class="budget-section" aria-label="預算概況">
+        {% include "partials/budget/realtime.html" %}
+    </section>
+
+    <div class="budget-layout">
+        <section class="budget-card budget-card--form" aria-labelledby="budget-create-title">
+            <h2 class="budget-card-title" id="budget-create-title">新增預算</h2>
+            {% include "partials/budget/form.html" %}
+        </section>
+
+        <section id="budget-table" class="budget-card budget-card--list" aria-label="預算列表"
+                 {{ cg_render_object("budgetTable", ["render", "state:read", "state:write"]) }}>
+            {% include "partials/budget/table.html" %}
+        </section>
+    </div>
+</div>

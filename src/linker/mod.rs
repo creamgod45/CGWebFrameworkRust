@@ -1,0 +1,28 @@
+//! Linker components and render fragments ported from the PHP app's demo pages
+//! (`app/Http/LinkerComponents`, the `CanRenderCallSafely` controllers).
+
+pub mod table_demo;
+mod test;
+pub mod warehouse_transfer;
+
+pub use table_demo::{TableDemoStatefulLinker, TableDemoStatelessLinker};
+pub use test::TestLinker;
+pub use warehouse_transfer::WarehouseTransferLinker;
+
+use cg_component::runtime::{linker, render};
+
+use crate::http::handlers::{calculator_demo, render_demo};
+
+/// Registers the demo pages' render fragments and Linker components.
+pub fn register() {
+    render::register(render_demo::NAME, render_demo::render);
+    render::register(calculator_demo::NAME, calculator_demo::render);
+    render::register(test::SPEC1, test::spec1);
+    render::register(warehouse_transfer::FRAGMENTS, warehouse_transfer::fragments);
+    render::register(table_demo::FRAGMENT, table_demo::render);
+
+    linker::register::<TestLinker>();
+    linker::register::<WarehouseTransferLinker>();
+    linker::register::<TableDemoStatelessLinker>();
+    linker::register::<TableDemoStatefulLinker>();
+}

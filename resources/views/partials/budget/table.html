@@ -1,0 +1,97 @@
+{#-
+    預算列表（PHP partials/budget/table.blade.php）。
+    列表是 dom.repeat 由參考列（data-linker-ref-dom="budget"）複製出來的；第一頁資料由
+    data-linker-ref-seed 帶下來，不用多一次 show 往返。
+
+    編輯視窗整頁只有一個，不放進參考列。流程：列上的「編輯」→ BudgetLinker::edit 以 state.set
+    把該筆填進 edit.* 再打開視窗；「儲存」→ update（args: form）→ dom.repeat 重畫 + 關視窗。
+-#}
+<div class="budget-table-bar">
+    <h2 class="budget-card-title">預算列表</h2>
+    <span class="budget-count">共 <strong data-linker-ref-meta="budget:total">{{ budget.seed.total }}</strong> 筆</span>
+    <button type="button" class="budget-button budget-button--ghost" data-linker-call="show" data-linker-on="click" data-linker-refresh-on-reconnect>重新整理</button>
+</div>
+<div class="budget-table-wrap">
+    <table class="budget-table">
+        <thead>
+            <tr>
+                <th scope="col">年</th>
+                <th scope="col">月</th>
+                <th scope="col" class="is-num">臨界點</th>
+                <th scope="col" class="is-num">實際值</th>
+                <th scope="col" class="is-actions"><span class="sr-only">操作</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {#- 參考結構：dom.repeat 複製這一列、填好 %欄位% 後貼在後面。本身永遠隱藏、不綁事件 #}
+            <tr class="hidden" data-linker-ref-dom="budget">
+                <td>%year%</td>
+                <td>%mouth%</td>
+                <td class="is-num">%threshold%</td>
+                <td class="is-num">%value%</td>
+                <td class="is-actions">
+                    <button type="button" class="budget-action" data-linker-call="edit" data-linker-on="click" data-linker-args='{"id": %id% }'>編輯</button>
+                    <button type="button" class="budget-action budget-action--danger"
+                            data-linker-call="delete" data-linker-on="click"
+                            data-linker-confirm="確定刪除這筆預算？" data-linker-confirm-danger
+                            data-linker-confirm-title="刪除" data-linker-confirm-label="刪除"
+                            data-linker-args='{"id": %id% }'>刪除</button>
+                </td>
+            </tr>
+            {#- 種子有資料就先隱藏：不然 JS 填好之前會閃一下「沒有紀錄資料」 #}
+            <tr class="budget-empty" data-linker-ref-empty="budget"{% if budget.seed.total > 0 %} hidden{% endif %}>
+                <td colspan="5">還沒有預算紀錄，從左邊新增第一筆</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="cg-modal cg-modal--center" data-component="modal" data-modal="budgetEdit" data-modal-variant="center"
+     role="dialog" aria-modal="true" aria-labelledby="cg-modal-title-budgetedit" tabindex="-1" hidden>
+    <div class="cg-modal-backdrop" data-modal-dismiss></div>
+    <div class="cg-modal-panel" tabindex="-1">
+        <header class="cg-modal-head">
+            <div class="cg-modal-heading">
+                <h2 class="cg-modal-title" id="cg-modal-title-budgetedit">{{ __('budget.edit') }}</h2>
+            </div>
+            <button class="cg-action cg-button cg-action--ghost cg-action--neutral cg-action--sm cg-action--icon-only cg-modal-close"
+                    data-state-set="budgetEdit=false" data-component="button" type="button" aria-label="關閉">
+                <svg class="cg-icon cg-icon--sm" data-component="icon" data-icon="x" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                    <path d="M6 6l12 12" /><path d="M18 6 6 18" />
+                </svg>
+                <span class="cg-action__label cg-visually-hidden ">關閉</span>
+            </button>
+        </header>
+        <div class="cg-modal-body" id="cg-modal-body-budgetedit">
+            {#- 儲存鈕要在 <form> 裡：args 'form' 讀的是按鈕所在的那張表單 #}
+            <form class="cg-schema cg-schema--form" method="POST">
+                {% for field, label, type, required in [["id", "編號", "text", false], ["mouth", "月份", "month", true], ["budget_threshold", "臨界點", "number", true], ["budget_value", "實際值", "number", false]] %}
+                    <div class="cg-field " data-field="{{ field }}">
+                        <label class="cg-field__label" for="cg-field-{{ field | replace('_', '-') }}">
+                            {{ label }}
+                            {% if required %}<span class="cg-field__required" aria-hidden="true">*</span>{% endif %}
+                        </label>
+                        <input class="cg-field__control cg-text-input" type="{{ type }}" id="cg-field-{{ field | replace('_', '-') }}" name="{{ field }}"
+                               {%- if type == "number" %} step="any"{% endif %}
+                               {%- if field == "id" %} readonly{% endif %}
+                               {%- if required %} required{% endif %}
+                               data-state-bind="edit.{{ field }}" data-component="text-input">
+                    </div>
+                {% endfor %}
+                <button class="cg-action cg-button cg-action--solid cg-action--primary cg-action--md" data-component="button" type="button"
+                        data-linker-bind='[{"call":"update","on":"click","args":"form","prevent":true}]'>
+                    <span class="cg-action__label ">儲存</span>
+                </button>
+            </form>
+        </div>
+        <footer class="cg-modal-foot">
+            <button class="cg-action cg-button cg-action--ghost cg-action--neutral cg-action--md" data-state-set="budgetEdit=false" data-component="button" type="button">
+                <span class="cg-action__label ">取消</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
+{#- 第一頁資料：前端載入時用上面的參考列填好（PHP @linkerRefSeed） #}
+<script type="application/json" data-linker-ref-seed="budget">{{ budget.seed | tojson }}</script>

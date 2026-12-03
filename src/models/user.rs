@@ -1,13 +1,16 @@
-use laravel::auth::{Authenticatable, RememberToken};
+use laravel::auth::{Authenticatable, MustVerifyEmail, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
 #[model]
-#[derive(Authenticatable)]
+#[derive(Authenticatable, MustVerifyEmail)]
 pub struct User {
     pub id: i64,
     pub name: String,
+    /// The PHP app's login name (`2026_08_17_000000_add_username_to_users_table`).
+    pub username: Option<String>,
+    pub avatar: Option<String>,
     pub email: String,
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
@@ -33,5 +36,22 @@ impl UserFactory {
 
     pub fn unverified(self) -> Self {
         self.state(|user, _| user.email_verified_at(None::<Timestamp>))
+    }
+}
+
+impl From<&User> for laravel::mail::Address {
+    fn from(user: &User) -> Self {
+        Self::new(&user.email)
+    }
+}
+
+impl User {
+    /// The avatar's public URL (PHP `avatarUrl()`).
+    #[must_use]
+    pub fn avatar_url(&self) -> Option<String> {
+        self.avatar
+            .as_deref()
+            .filter(|path| !path.is_empty())
+            .map(crate::storage::public_url)
     }
 }

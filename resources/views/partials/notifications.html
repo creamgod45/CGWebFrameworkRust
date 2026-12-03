@@ -1,0 +1,8 @@
+{#- PHP partials.notifications：伺服器端 flash 進 session 的通知，交給 notify.js 播放 -#}
+{% if notifications %}
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            window.notify.replay({{ notifications | tojson }});
+        });
+    </script>
+{% endif %}

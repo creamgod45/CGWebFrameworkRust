@@ -1,0 +1,29 @@
+{% extends "layouts/base-ui.html" %}
+{% import "pages/warehouse/_macros.html" as w %}
+{% block body %}
+{% set r = request %}
+<div class="min-h-screen bg-slate-50 text-slate-900">{{ w.nav(page.section) }}
+<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">{{ w.messages(page.success, errors) }}
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-4"><div><a href="/warehouse/material-requests" class="text-sm font-bold text-indigo-600">← 返回申請列表</a><h1 class="mt-2 text-3xl font-black">{{ r.number }}</h1><p class="mt-1 text-slate-500">{{ r.purpose }}</p></div>{{ w.status(r.status) }}</div>
+    <section class="mb-6 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div><p class="text-xs font-bold text-slate-400">申請人</p><p class="mt-1 font-semibold">{{ r.requester }}</p></div>
+        <div><p class="text-xs font-bold text-slate-400">部門</p><p class="mt-1 font-semibold">{{ r.department }}</p></div>
+        <div><p class="text-xs font-bold text-slate-400">領料倉</p><p class="mt-1 font-semibold">{{ r.warehouse }}</p></div>
+        <div><p class="text-xs font-bold text-slate-400">需求日</p><p class="mt-1 font-semibold">{{ r.needed_at }}</p></div>
+    </section>
+    <form method="post" action="/warehouse/material-requests/{{ r.id }}/approve" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">{{ csrf_field() }}
+        <div class="border-b border-slate-200 px-5 py-4"><h2 class="font-black">物料明細</h2></div>
+        <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th class="px-5 py-3">物料</th><th class="px-5 py-3 text-right">申請</th><th class="px-5 py-3 text-right">核准</th><th class="px-5 py-3 text-right">已領</th><th class="px-5 py-3">備註</th></tr></thead><tbody class="divide-y divide-slate-100">
+        {% for item in r.items %}<tr><td class="px-5 py-3"><strong>{{ item.sku }}</strong><br><span class="text-xs text-slate-500">{{ item.product }}</span></td><td class="px-5 py-3 text-right font-bold">{{ item.requested }} {{ item.unit }}</td><td class="px-5 py-3 text-right">{% if r.status == 'submitted' %}<input type="number" name="approved_quantities[{{ item.id }}]" value="{{ item.requested_raw }}" min="0" max="{{ item.requested_raw }}" class="w-28 rounded-lg border-slate-300 text-right">{% else %}<strong>{{ item.approved }}</strong> {{ item.unit }}{% endif %}</td><td class="px-5 py-3 text-right">{{ item.issued }} {{ item.unit }}</td><td class="px-5 py-3 text-slate-500">{{ item.note }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% if r.status == 'submitted' %}<div class="border-t border-slate-200 p-4 text-right"><button class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white">核准申請</button></div>{% endif %}
+    </form>
+    {% if r.notes or r.decision_note %}<section class="mt-5 rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm"><strong>申請備註：</strong>{{ r.notes or '—' }}</p>{% if r.decision_note %}<p class="mt-2 text-sm text-rose-700"><strong>審核說明：</strong>{{ r.decision_note }}</p>{% endif %}</section>{% endif %}
+    <section class="mt-6 flex flex-wrap gap-3 rounded-2xl border border-slate-200 bg-white p-5">
+        {% if r.status == 'draft' %}<form method="post" action="/warehouse/material-requests/{{ r.id }}/submit">{{ csrf_field() }}<button class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white">送出審核</button></form>{% endif %}
+        {% if r.status == 'approved' %}<form method="post" action="/warehouse/material-requests/{{ r.id }}/issue">{{ csrf_field() }}<button class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white">確認領料並扣庫</button></form>{% endif %}
+        {% if r.status == 'submitted' %}<form method="post" action="/warehouse/material-requests/{{ r.id }}/reject" class="flex gap-2">{{ csrf_field() }}<input name="decision_note" required maxlength="1000" class="rounded-xl border-slate-300 text-sm" placeholder="駁回原因"><button class="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white">駁回</button></form>{% endif %}
+        {% if r.can_cancel %}<form method="post" action="/warehouse/material-requests/{{ r.id }}/cancel" class="ml-auto">{{ csrf_field() }}<button class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-600">取消申請</button></form>{% endif %}
+    </section>
+</main></div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{#- 只有結果清單（PHP partials/note/results.blade.php）：篩選改變時只換這一塊 -#}
+<section class="note-list" data-state-class="compact:is-compact">
+    <h2 class="note-list-title">{{ __('note.list', count=list.total) }}</h2>
+
+    {% for note in list.notes %}
+        <article class="note-card{{ ' is-pinned' if note.pinned }}" data-note-row="{{ note.id }}">
+            <div class="note-card-body">
+                <p class="note-card-title">
+                    {% if note.pinned %}<span aria-hidden="true">📌</span>{% endif %}
+                    {{ note.title }}
+                </p>
+                {#- 摘要一律逃逸輸出 #}
+                <p class="note-card-excerpt">{{ note.excerpt }}</p>
+                <p class="note-card-meta">
+                    {% if note.notebook %}<span class="note-chip is-{{ note.notebook.color }}">{{ note.notebook.name }}</span>{% endif %}
+                    {% for tag in note.tags %}<span class="note-chip">#{{ tag }}</span>{% endfor %}
+                    <span>{{ __('note.updated_at', date=note.updated_at) }}</span>
+                    {% if note.archived %}<span class="note-chip is-archived">{{ __('note.archived_badge') }}</span>{% endif %}
+                </p>
+            </div>
+
+            <div class="note-card-actions">
+                <a class="form-input-button fit" href="/note/view/{{ note.id }}"
+                   data-cg-event="renderBlade" data-render-name="note" data-render-method="page" data-param-id="{{ note.id }}" data-param-mode="page">{{ __('note.view') }}</a>
+
+                <button type="button" class="form-input-button fit" data-cg-event="noteEdit" data-param-id="{{ note.id }}">{{ __('note.edit') }}</button>
+
+                <form method="post" action="/note/archive/{{ note.id }}">
+                    {{ csrf_field() }}
+                    <button type="submit" class="form-input-button fit">{{ __('note.unarchive') if note.archived else __('note.archive_action') }}</button>
+                </form>
+
+                <button type="button" class="form-input-button fit"
+                        data-cg-event="noteDelete" data-url="/note/delete/{{ note.id }}" data-title="{{ note.title }}" data-notify-target="#note-form-host">{{ __('note.delete') }}</button>
+            </div>
+        </article>
+    {% else %}
+        <p class="note-empty">{{ __('note.empty') }}</p>
+    {% endfor %}
+
+    {{ list.pager | safe }}
+</section>

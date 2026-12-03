@@ -130,8 +130,32 @@ pub fn add_functions(environment: &mut Environment<'static>) {
     environment.add_function("cg_segmented_control", segmented_control);
     environment.add_function("cg_field_set", field_set);
     environment.add_function("cg_modal", modal);
+    environment.add_function("cg_render_object", render_object);
+    environment.add_function("cg_linker_bind", linker_bind);
     environment.add_function("cg_head", head);
     environment.add_function("cg_html_attrs", html_attrs);
+}
+
+/// `<div{{ cg_render_object("calc", ["render", "state:read", "state:write"]) }}>`, PHP's
+/// `@renderObject('calc', [...])`.
+fn render_object(name: &str, allow: Option<Vec<String>>) -> Result<Value, Error> {
+    let allow = allow
+        .unwrap_or_default()
+        .iter()
+        .map(|value| value.parse().map_err(|message: String| invalid(message)))
+        .collect::<Result<Vec<crate::runtime::Allow>, Error>>()?;
+    Ok(Value::from_safe_string(
+        crate::runtime::render_object(name, &allow).render(&[]),
+    ))
+}
+
+/// `<button{{ cg_linker_bind([{"on": "click", "call": "save"}]) }}>`, PHP's `@linkerBind([...])`.
+fn linker_bind(bindings: Value) -> Result<Value, Error> {
+    let bindings = serde_json::to_value(&bindings).map_err(|error| invalid(error.to_string()))?;
+    let (name, value) = crate::runtime::linker::bind(&bindings).map_err(invalid)?;
+    let mut attributes = Attributes::default();
+    attributes.set(&name, value);
+    Ok(Value::from_safe_string(attributes.render(&[])))
 }
 
 /// `cg_head()`: the CSRF, render-token and endpoint meta tags that

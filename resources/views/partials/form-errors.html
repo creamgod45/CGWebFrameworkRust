@@ -1,0 +1,8 @@
+{#- PHP partials/form-errors.blade.php：表單層的錯誤總結（callout），沒有它 back()->withErrors() 的訊息不會出現 -#}
+{% if errors %}
+    {% set messages = [] %}
+    {% for field, list in errors | items %}{% for message in list %}{% set messages = messages + [message] %}{% endfor %}{% endfor %}
+    {% with payload = {"id": "ntf-form-errors", "kind": "callout", "type": "danger", "title": __('view.notify.form_errors'), "message": messages | join("\n"), "timeout": 0, "delay": 0, "dismissible": true, "actions": []} %}
+        {% include "partials/notify/notification.html" %}
+    {% endwith %}
+{% endif %}

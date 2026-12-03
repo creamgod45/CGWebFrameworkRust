@@ -1,0 +1,17 @@
+{#- PHP resources/views/pages/login.blade.php：送出走 login 事件（fetch，錯誤畫回欄位），無 JS 時是一般表單 -#}
+{% extends "layouts/base-ui.html" %}
+{% import "components/forms.html" as forms %}
+{% block body %}
+    <form class="w-full bg-slate-100" method="POST" action="/login" data-register-action="/register">
+        {{ csrf_field() }}
+        {% include "partials/form-errors.html" %}
+        {{ forms.input_text("username", __('view.components.name'), value=old("username")) }}
+        {{ forms.input_text("email", __('view.components.email'), value=old("email")) }}
+        {{ forms.input_password("password", __('view.components.password'), maskable=true) }}
+        {{ forms.input_checkbox("remember", __('view.components.remember')) }}
+        <div class="form-input-grid">
+            {{ forms.submit(__('view.components.login.button'), type="full", submit=true, attrs={"data-cg-event": "login"}) }}
+            {{ forms.submit(__('view.components.register.button'), type="full-link", href="/register") }}
+        </div>
+    </form>
+{% endblock %}

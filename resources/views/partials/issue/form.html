@@ -1,0 +1,72 @@
+{#-
+    問題單表單（PHP partials/issue/form.blade.php），新增與編輯共用。自己一個命名空間：
+    存檔成功後伺服器回 state.clear{scope:'issueForm'}。不送 id：伺服器記得在編輯哪一張。
+-#}
+{% set issue = form.issue %}
+{% set editing = issue is not none %}
+<form class="issue-form" {{ cg_render_object("issueForm", ["render", "state:read", "state:write"]) }}>
+    <h2 class="issue-form-title">{{ __('issue.mode.edit', code=issue.code) if editing else __('issue.mode.create') }}</h2>
+
+    <label class="issue-field">
+        {{ __('issue.field.subject') }}
+        <input type="text" name="subject" maxlength="160" required data-state-bind="subject"
+               value="{{ old('subject', issue.subject if editing else '') }}">
+    </label>
+
+    <div class="issue-field-row">
+        <label class="issue-field">
+            {{ __('issue.field.product') }}
+            <select name="product" data-state-bind="product">
+                {% for option in form.products %}
+                    <option value="{{ option.value }}"{% if editing and issue.product == option.value %} selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="issue-field">
+            {{ __('issue.field.category') }}
+            <select name="category" data-state-bind="category">
+                {% for option in form.categories %}
+                    <option value="{{ option.value }}"{% if editing and issue.category == option.value %} selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="issue-field">
+            {{ __('issue.field.customer') }}
+            <select name="customer_id" data-state-bind="customerId">
+                <option value="">{{ __('issue.no_customer') }}</option>
+                {#- 只列自己的客戶。下拉本身是一道邊界，伺服器再驗一次 #}
+                {% for customer in form.customers %}
+                    <option value="{{ customer.id }}"{% if editing and issue.customer_id == customer.id %} selected{% endif %}>{{ customer.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+
+    <label class="issue-field">
+        {{ __('issue.field.description') }}
+        <textarea name="description" rows="6" maxlength="8000" required data-state-bind="description">{{ old('description', issue.description if editing else '') }}</textarea>
+    </label>
+
+    {#- 附件走 FileDrop：位元組上傳到 /file-drop/complete，表單裡只留 file id #}
+    <div class="issue-field">
+        {{ __('issue.field.files') }}
+        {{ file_drop("files", multiple=5, dropzone="auto", behavior="auto", max_size="50MB", chunk="2MB", guard="pending") }}
+    </div>
+
+    {% if editing and issue.files %}
+        <div class="issue-field">
+            <span>{{ __('issue.existing_files') }}</span>
+            {% with files = issue.files %}{% include "partials/issue/attachments.html" %}{% endwith %}
+        </div>
+    {% endif %}
+
+    <div class="issue-form-actions">
+        {#- PHP 的字串剛好反過來（編輯顯示「送出」）；照搬 #}
+        <button type="button" class="form-input-button full" data-linker-call="save" data-linker-args="form">
+            {{ __('issue.submit') if editing else __('issue.save') }}
+        </button>
+        {% if editing %}
+            <button type="button" class="form-input-button full" data-linker-call="reset">{{ __('issue.cancel') }}</button>
+        {% endif %}
+    </div>
+</form>

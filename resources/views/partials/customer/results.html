@@ -1,0 +1,43 @@
+{#- 只有結果清單（PHP partials/customer/results.blade.php）：搜尋時只換這一塊，篩選欄留在原地 -#}
+<section class="customer-list">
+    <h2 class="customer-list-title">{{ __('customer.list', count=list.total) }}</h2>
+
+    {% for customer in list.customers %}
+        <article class="customer-card" data-customer-row="{{ customer.id }}">
+            <div class="customer-card-avatar">
+                {% if customer.avatar_url %}
+                    <img src="{{ customer.avatar_url }}" alt="{{ customer.name }}">
+                {% else %}
+                    <span>{{ customer.initial }}</span>
+                {% endif %}
+            </div>
+
+            <div class="customer-card-body">
+                <p class="customer-card-name">{{ customer.name }}</p>
+                <p class="customer-card-meta">{{ customer.email }}</p>
+                {% if customer.phone %}<p class="customer-card-meta">{{ customer.phone }}</p>{% endif %}
+                {% if customer.location %}<p class="customer-card-meta">{{ customer.location }}</p>{% endif %}
+            </div>
+
+            <div class="customer-card-actions">
+                <a class="form-input-button fit" href="/customer/view/{{ customer.id }}"
+                   data-cg-event="customerView" data-render-name="customer" data-param-id="{{ customer.id }}">{{ __('customer.view') }}</a>
+
+                <button type="button" class="form-input-button fit"
+                        data-linker-call="edit" data-linker-args='{"id": {{ customer.id }}}'>{{ __('customer.edit') }}</button>
+
+                <button type="button" class="form-input-button fit"
+                        data-linker-call="remove" data-linker-args='{"id": {{ customer.id }}}'
+                        data-linker-confirm="{{ __('customer.confirm_delete', name=customer.name) }}"
+                        data-linker-confirm-danger
+                        data-linker-confirm-title="{{ __('customer.delete') }}"
+                        data-linker-confirm-label="{{ __('customer.delete') }}"
+                        data-linker-confirm-target="#customer-form-host">{{ __('customer.delete') }}</button>
+            </div>
+        </article>
+    {% else %}
+        <p class="customer-empty">{{ __('customer.empty') }}</p>
+    {% endfor %}
+
+    {{ list.pager | safe }}
+</section>

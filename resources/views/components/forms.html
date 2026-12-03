@@ -1,0 +1,82 @@
+{#-
+    PHP resources/views/components/forms/*.blade.php 的 MiniJinja 版。
+
+    {% import "components/forms.html" as forms %}
+    {{ forms.input_text("keyword", "名稱") }}
+
+    attrs 是額外屬性（data-linker-* 等），值會逃逸；PHP 用 ComponentAttributeBag 合併。
+-#}
+
+{% macro attributes(attrs) -%}
+    {%- for name, value in (attrs or {}) | items %} {{ name }}="{{ value }}"{% endfor -%}
+{%- endmacro %}
+
+{% macro input_text(name, label, value=none, attrs=none) -%}
+<div class="form-input-grid">
+    <label>{{ label }}</label>
+    <input type="text" name="{{ name }}"{% if value is not none %} value="{{ value }}"{% endif %}{{ attributes(attrs) }}>
+</div>
+{%- endmacro %}
+
+{% macro input_number(name, label, attrs=none) -%}
+<div class="form-input-grid">
+    <label>{{ label }}</label>
+    <input type="number" name="{{ name }}"{{ attributes(attrs) }}>
+</div>
+{%- endmacro %}
+
+{% macro input_password(name, label, id=none, maskable=false, attrs=none) -%}
+{%- set id = id or ("pw-" ~ name) -%}
+<div class="form-input-grid">
+    <label for="{{ id }}">{{ label }}</label>
+    {% if maskable %}
+        <div class="form-input-mask">
+            <input type="password" name="{{ name }}" id="{{ id }}"{{ attributes(attrs) }}>
+            <button type="button"
+                    class="form-input-mask-toggle"
+                    data-cg-event="mask"
+                    data-cg-target="{{ id }}"
+                    aria-controls="{{ id }}"
+                    aria-pressed="false"
+                    aria-label="顯示密碼"
+                    title="顯示密碼">
+                <svg class="form-input-mask-icon is-hidden-state" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M10 4c-4 0-7.3 2.6-9 6 1.7 3.4 5 6 9 6s7.3-2.6 9-6c-1.7-3.4-5-6-9-6Zm0 10a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                </svg>
+                <svg class="form-input-mask-icon is-shown-state" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M3.3 2.3a1 1 0 0 0-1.4 1.4l14 14a1 1 0 0 0 1.4-1.4l-2.2-2.2A11 11 0 0 0 19 10c-1.7-3.4-5-6-9-6a10 10 0 0 0-4.2.9L3.3 2.3Zm4 4L8.6 7.6a2 2 0 0 1 2.8 2.8l1.3 1.3a4 4 0 0 0-5.4-5.4ZM1 10c.7 1.5 1.8 2.8 3.1 3.8l1.5-1.5A7.8 7.8 0 0 1 3.3 10c.4-.7.9-1.3 1.5-1.9L3.4 6.7A11 11 0 0 0 1 10Zm9 6c.9 0 1.8-.1 2.6-.4l-1.6-1.6a4 4 0 0 1-4.6-4.6L4.8 7.8"/>
+                </svg>
+            </button>
+        </div>
+    {% else %}
+        <input type="password" name="{{ name }}" id="{{ id }}"{{ attributes(attrs) }}>
+    {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro input_checkbox(name, label, checked=false) -%}
+<div class="form-input-grid">
+    <label for="cb-{{ name }}">{{ label }}</label>
+    <div class="form-input-checkbox">
+        {#- 沒勾時瀏覽器不會送出該欄位，補一個 0 讓 old() 與後端都拿得到值 #}
+        <input type="hidden" name="{{ name }}" value="0">
+        <input type="checkbox" id="cb-{{ name }}" name="{{ name }}" value="1"{% if checked %} checked{% endif %}>
+    </div>
+</div>
+{%- endmacro %}
+
+{#- type：fit / full / fit-link / full-link（PHP FormSubmitType）；submit=true 走原生表單送出 -#}
+{% macro submit(label, type="fit", submit=false, href=none, extra=none, attrs=none) -%}
+{%- if "link" in type -%}
+    <a class="form-input-button {{ type }}" href="{{ href or '#' }}"{{ extra or '' }}{{ attributes(attrs) }}>{{ label }}</a>
+{%- else -%}
+    <button type="{{ 'submit' if submit else 'button' }}" class="form-input-button {{ type }}"{{ extra or '' }}{{ attributes(attrs) }}>{{ label }}</button>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro input_file(name, label, accept=none, multiple=false) -%}
+<div class="form-input-grid">
+    <label>{{ label }}</label>
+    <input type="file" name="{{ name }}"{% if accept %} accept="{{ accept }}"{% endif %}{% if multiple %} multiple{% endif %}>
+</div>
+{%- endmacro %}

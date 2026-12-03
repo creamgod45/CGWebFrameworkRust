@@ -1,0 +1,6 @@
+{% extends "layouts/base-ui.html" %}
+{% block body %}
+    <div class="cg-demo">
+        {% with payload = notice %}{% include "partials/notify/notification.html" %}{% endwith %}
+    </div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{#- 只有清單（PHP partials/ticket/results.blade.php）：篩選改變時只換這一塊 -#}
+<section class="ticket-list">
+    {% for ticket in list.tickets %}
+        <article class="ticket-card">
+            <div class="ticket-card-body">
+                <p class="ticket-card-head">
+                    <span class="issue-code">{{ ticket.code }}</span>
+                    <span class="issue-chip is-{{ ticket.status }}">{{ ticket.status_label }}</span>
+                    <span class="issue-chip">{{ ticket.product_label }}</span>
+                    <span class="issue-chip">{{ ticket.category_label }}</span>
+                    {% if not ticket.enable %}<span class="issue-chip is-closed">{{ __('ticket.disabled') }}</span>{% endif %}
+                </p>
+                <p class="ticket-card-title">{{ ticket.title }}</p>
+                <p class="ticket-card-excerpt">{{ ticket.excerpt }}</p>
+                <p class="ticket-card-meta">
+                    <span>{{ __('ticket.field.assignee') }}：{{ ticket.assignee or __('ticket.unassigned') }}</span>
+                    <span>{{ __('ticket.updated_at', date=ticket.updated_at) }}</span>
+                </p>
+            </div>
+
+            <div class="ticket-card-actions">
+                {#- 一次點擊兩件事，都是宣告式的：把明細畫進右側抽屜的 body，再把抽屜打開。沒有 linker #}
+                <button type="button" class="form-input-button fit"
+                        data-cg-event="renderBlade" data-render-name="ticket" data-render-method="components"
+                        data-render-target="#ticket-drawer-body" data-param-id="{{ ticket.id }}" data-param-mode="detail"
+                        data-state-set="ticketPreview=true">{{ __('ticket.preview') }}</button>
+
+                {#- 保留 href：中鍵開新分頁、無 JS 時走正常導頁 #}
+                <a class="form-input-button fit" href="/ticket/view/{{ ticket.id }}"
+                   data-cg-event="renderBlade" data-render-name="ticket" data-render-method="page"
+                   data-param-id="{{ ticket.id }}" data-param-mode="page">{{ __('ticket.view') }}</a>
+            </div>
+        </article>
+    {% else %}
+        <p class="ticket-empty">{{ __('ticket.empty') }}</p>
+    {% endfor %}
+
+    {{ list.pager | safe }}
+</section>

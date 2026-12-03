@@ -1,0 +1,7 @@
+{#- 整頁模式（PHP partials/issue/page.blade.php）：最外層，自己掛實例與物件邊界 -#}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+<div class="issue-page"
+     {{ linker_attrs }}
+     {{ cg_render_object("issueDetail", ["render", "state:read", "state:write"]) }}>
+    {% include "partials/issue/detail.html" %}
+</div>

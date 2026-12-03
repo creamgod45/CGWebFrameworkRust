@@ -1,0 +1,37 @@
+{#- PHP components/layout/menu-bar + menu-item（MenuViewComposer）-#}
+{% macro menu_items(items) -%}
+    {% for item in items %}
+        <div class="flyout-menu-item">
+            <a href="{{ item.url }}"
+               class="flyout-menu-title{{ ' is-active' if item.is_active }}"
+               {%- if item.render %} data-cg-event="menuNavigate" data-render-name="{{ item.render[0] }}" data-param-mode="{{ item.render[1] }}"{% endif %}
+               {%- if item.is_active %} aria-current="page"{% endif %}
+               {%- if item.children %} aria-haspopup="true"{% endif %}>
+                <span>{{ item.name }}</span>
+                {% if item.children %}
+                    <svg class="flyout-menu-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                              d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z"/>
+                    </svg>
+                {% endif %}
+            </a>
+            {% if item.children %}
+                <div class="flyout-menu-children">{{ menu_items(item.children) }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+{%- endmacro %}
+<nav class="flyout-menu" aria-label="{{ __('view.menu.main') }}">
+    <div class="flyout-menu-list">
+        {{ menu_items(cg_menu(menu_detail if menu_detail is defined else none)) }}
+    </div>
+
+    <div class="flyout-menu-select">
+        {#- __locale__ 由 selectLanguage.js 換成選到的語系 #}
+        <select data-cg-event="selectLanguage" aria-label="{{ __('view.menu.language') }}" data-url="/locale/__locale__">
+            {% for option in locales() %}
+                <option value="{{ option }}"{% if option == locale %} selected{% endif %}>{{ __('view.locales.' ~ option) }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</nav>

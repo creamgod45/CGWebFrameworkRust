@@ -1,0 +1,75 @@
+{#- 開單精靈 —— 伺服器版（PHP partials/ticket/wizard-server.blade.php）：每一步往返一次，草稿與進度在伺服器 -#}
+{% import "components/ui.html" as ui %}
+<form class="cg-wizard" {{ cg_render_object("ticketWizard", ["state:read", "state:write"]) }} data-state-init="step=1 maxStep=1 enable=true">
+    <p class="cg-wizard-mode">{{ __('ticket.wizard.mode.server') }}</p>
+    {{ ui.wizard_steps(wizard.steps, reached_key="maxStep") }}
+
+    {#- 第 1 步：產品與分類 #}
+    <section class="cg-wizard-panel" data-state-is="step=1">
+        <label class="ticket-field">
+            {{ __('ticket.field.product') }}
+            <select name="product" data-state-bind="product">
+                {% for option in wizard.products %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label class="ticket-field">
+            {{ __('ticket.field.category') }}
+            <select name="category" data-state-bind="category">
+                {% for option in wizard.categories %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label class="ticket-field is-inline">
+            <input type="checkbox" name="enable" value="1" checked data-state-bind="enable">
+            {{ __('ticket.field.enable') }}
+        </label>
+        <div class="cg-wizard-actions">
+            {#- step 一起送：伺服器拿它跟自己記的比對，對不上就 conflict #}
+            <button type="button" class="form-input-button fit" data-linker-call="next" data-linker-args="product,category,enable" data-linker-extra='{"step": 1}'>{{ __('ticket.wizard.next') }}</button>
+        </div>
+    </section>
+
+    {#- 第 2 步：主旨與描述 #}
+    <section class="cg-wizard-panel" data-state-is="step=2">
+        <label class="ticket-field">
+            {{ __('ticket.field.title') }}
+            <input type="text" name="title" maxlength="160" data-state-bind="title">
+        </label>
+        <label class="ticket-field">
+            {{ __('ticket.field.description') }}
+            {#- maxlength 跟著 migration 的 string()（255）走 #}
+            <textarea name="description" rows="5" maxlength="255" data-state-bind="description"></textarea>
+        </label>
+        <div class="cg-wizard-actions">
+            <button type="button" class="form-input-button fit" data-state-set="step=1">{{ __('ticket.wizard.back') }}</button>
+            <button type="button" class="form-input-button fit" data-linker-call="next" data-linker-args="title,description" data-linker-extra='{"step": 2}'>{{ __('ticket.wizard.next') }}</button>
+        </div>
+    </section>
+
+    {#- 第 3 步：確認送出。要顯示的東西全在客戶端狀態裡，不向伺服器要摘要 #}
+    <section class="cg-wizard-panel" data-state-is="step=3">
+        <dl class="cg-wizard-review">
+            <div class="cg-wizard-review-row">
+                <dt>{{ __('ticket.field.product') }}</dt>
+                <dd>{% for option in wizard.products %}<span data-state-is="product={{ option.value }}">{{ option.label }}</span>{% endfor %}</dd>
+            </div>
+            <div class="cg-wizard-review-row">
+                <dt>{{ __('ticket.field.category') }}</dt>
+                <dd>{% for option in wizard.categories %}<span data-state-is="category={{ option.value }}">{{ option.label }}</span>{% endfor %}</dd>
+            </div>
+            <div class="cg-wizard-review-row">
+                <dt>{{ __('ticket.field.enable') }}</dt>
+                <dd><span data-state-show="enable">{{ __('ticket.yes') }}</span><span data-state-show="!enable">{{ __('ticket.no') }}</span></dd>
+            </div>
+            <div class="cg-wizard-review-row"><dt>{{ __('ticket.field.title') }}</dt><dd data-state-text="title"></dd></div>
+            <div class="cg-wizard-review-row"><dt>{{ __('ticket.field.description') }}</dt><dd data-state-text="description"></dd></div>
+        </dl>
+
+        <div class="cg-wizard-actions">
+            <button type="button" class="form-input-button fit" data-state-set="step=2">{{ __('ticket.wizard.back') }}</button>
+            <button type="button" class="form-input-button fit" data-linker-call="restart"
+                    data-linker-confirm="{{ __('ticket.wizard.restart_confirm') }}" data-linker-confirm-title="{{ __('ticket.wizard.restart') }}">{{ __('ticket.wizard.restart') }}</button>
+            {#- 不帶任何參數：要寫進資料庫的東西早就在伺服器的 draft 裡 #}
+            <button type="button" class="form-input-button full" data-linker-call="submit">{{ __('ticket.wizard.submit') }}</button>
+        </div>
+    </section>
+</form>

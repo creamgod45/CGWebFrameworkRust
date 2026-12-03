@@ -1,0 +1,241 @@
+{#-
+    spec1 —— 範例表單（PHP partials/test/spec1/form.blade.php）。
+
+    依賴呼叫端提供的兩層邊界（pages/test/index.html 已經有了）：
+      data-linker="test"            —— 伺服器實例
+      cg_render_object("test", …)   —— 狀態命名空間，要有 state:read / state:write
+
+    接的是 TestLinker 現有的兩支方法：
+      pow(number)      —— 打字時即時算，結果寫進 output
+      example(keyword) —— 送出，回 toast
+-#}
+{%- set types = [("internal", "內部專案"), ("client", "客戶委託"), ("research", "研究型")] -%}
+{%- set priorities = [("low", "低", "有空再說"), ("normal", "中", "照排程"), ("high", "高", "插隊")] -%}
+
+<form class="mx-auto w-full max-w-3xl"
+      data-state-init='{"type":"internal","priority":"normal","notify":true}'>
+
+    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm
+                dark:border-gray-800 dark:bg-gray-900">
+
+        {# 頁首 ------------------------------------------------------ #}
+        <header class="border-b border-gray-200 px-6 py-5 dark:border-gray-800">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-50">
+                        建立專案
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        右邊的預覽是純客戶端狀態，打字就會動，一個請求都不會發。
+                    </p>
+                </div>
+
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1
+                             text-xs font-medium text-emerald-700 ring-1 ring-emerald-600/20
+                             dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-400/20">
+                    <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                    spec1
+                </span>
+            </div>
+        </header>
+
+        <div class="grid gap-6 p-6 md:grid-cols-[1fr_16rem]">
+
+            {# 左：欄位 ---------------------------------------------- #}
+            <div class="flex flex-col gap-5">
+
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
+                        專案名稱
+                        <span class="text-red-500">*</span>
+                    </span>
+
+                    {# name="keyword" 是為了對上 TestLinker::example 的 #[Validate] #}
+                    <input type="text" name="keyword" maxlength="64"
+                           data-state-bind="keyword"
+                           placeholder="例如：客服工單重構"
+                           class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900
+                                  shadow-sm transition
+                                  placeholder:text-gray-400
+                                  focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30
+                                  dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100">
+
+                    <span class="text-xs text-gray-400 dark:text-gray-500">最多 64 個字</span>
+                </label>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <label class="flex flex-col gap-1.5">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">類型</span>
+
+                        <select name="type" data-state-bind="type"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900
+                                       shadow-sm transition
+                                       focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30
+                                       dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100">
+                            {% for value, label in types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label class="flex flex-col gap-1.5">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">預算</span>
+
+                        {#
+                            打字時呼叫 TestLinker::pow()，回來的 output 由下面的
+                            data-state-text 自己上畫。debounce 是必要的，
+                            不然每一個鍵一個請求。
+                        #}
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-gray-400">$</span>
+
+                            <input type="number" name="number" min="0" step="1000"
+                                   data-state-bind="output"
+                                   data-linker-call="pow"
+                                   data-linker-on="input"
+                                   data-linker-debounce="400"
+                                   data-linker-args="number"
+                                   placeholder="0"
+                                   class="w-full rounded-lg border border-gray-300 bg-white py-2 pl-7 pr-3 text-sm text-gray-900
+                                          shadow-sm transition
+                                          focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30
+                                          dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100">
+                        </div>
+
+                        <span class="text-xs text-gray-400 dark:text-gray-500">
+                            伺服器格式化：<span data-state-text="output" class="font-medium text-gray-600 dark:text-gray-300">—</span>
+                        </span>
+                    </label>
+                </div>
+
+                {# 優先度：peer-checked 純 CSS，不靠 JS #}
+                <fieldset class="flex flex-col gap-1.5">
+                    <legend class="mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-200">優先度</legend>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        {% for value, label, hint in priorities %}
+                            <label class="cursor-pointer">
+                                <input type="radio" name="priority" value="{{ value }}"
+                                       data-state-bind="priority"
+                                       {% if value == 'normal' %}checked{% endif %}
+                                       class="peer sr-only">
+
+                                <span class="flex flex-col gap-0.5 rounded-lg border border-gray-300 px-3 py-2 text-center transition
+                                             hover:border-gray-400
+                                             peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500/40
+                                             peer-checked:border-indigo-500 peer-checked:bg-indigo-50
+                                             dark:border-gray-700 dark:peer-checked:bg-indigo-950/40">
+                                    <span class="text-sm font-medium text-gray-800 dark:text-gray-100">{{ label }}</span>
+                                    <span class="text-xs text-gray-400 dark:text-gray-500">{{ hint }}</span>
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-200">說明</span>
+
+                    <textarea name="description" rows="4"
+                              data-state-bind="description"
+                              placeholder="做什麼、為什麼要做、做完長什麼樣"
+                              class="w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900
+                                     shadow-sm transition
+                                     placeholder:text-gray-400
+                                     focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30
+                                     dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"></textarea>
+                </label>
+
+                {# 開關：checkbox + peer，同樣純 CSS #}
+                <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3
+                              dark:border-gray-800">
+                    <input type="checkbox" name="notify" value="1" checked
+                           data-state-bind="notify"
+                           class="peer sr-only">
+
+                    {#
+                        軌道用 justify 推球，不用 translate：peer-checked 是
+                        「相鄰兄弟」選擇器，選不到兄弟的**子孫**，所以位移
+                        要下在軌道自己身上。
+                    #}
+                    <span class="mt-0.5 flex h-5 w-9 shrink-0 items-center justify-start rounded-full bg-gray-300 p-0.5
+                                 transition-colors
+                                 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500/40
+                                 peer-checked:justify-end peer-checked:bg-indigo-600
+                                 dark:bg-gray-700">
+                        <span class="size-4 rounded-full bg-white shadow"></span>
+                    </span>
+
+                    <span class="flex flex-col">
+                        <span class="text-sm font-medium text-gray-800 dark:text-gray-100">建立後通知我</span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">有人接手或狀態改變時寄信</span>
+                    </span>
+                </label>
+            </div>
+
+            {# 右：即時預覽。全部是 data-state-*，零請求 ---------------- #}
+            <aside class="flex flex-col gap-3 rounded-xl bg-gray-50 p-4 dark:bg-gray-950/50">
+                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">即時預覽</p>
+
+                <p class="truncate text-sm font-medium text-gray-900 dark:text-gray-50"
+                   data-state-text="keyword">（未命名）</p>
+
+                <dl class="flex flex-col gap-2 text-xs">
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-gray-500 dark:text-gray-400">類型</dt>
+                        <dd class="text-gray-800 dark:text-gray-200">
+                            {# data-state-is：值相符才顯示。這是「屬性可以比較值」那一條 #}
+                            {% for value, label in types %}
+                                <span data-state-is="type={{ value }}">{{ label }}</span>
+                            {% endfor %}
+                        </dd>
+                    </div>
+
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-gray-500 dark:text-gray-400">優先度</dt>
+                        <dd>
+                            {% for value, label, hint in priorities %}
+                                <span data-state-is="priority={{ value }}"
+                                      class="rounded px-1.5 py-0.5 font-medium {{ {'low': 'bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300', 'normal': 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300', 'high': 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'}[value] }}">{{ label }}</span>
+                            {% endfor %}
+                        </dd>
+                    </div>
+
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-gray-500 dark:text-gray-400">預算</dt>
+                        <dd class="text-gray-800 dark:text-gray-200" data-state-text="number">—</dd>
+                    </div>
+
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-gray-500 dark:text-gray-400">通知</dt>
+                        <dd class="text-gray-800 dark:text-gray-200">
+                            <span data-state-is="notify=true">開</span>
+                            <span data-state-is="notify=false">關</span>
+                        </dd>
+                    </div>
+                </dl>
+            </aside>
+        </div>
+
+        {# 頁尾 ------------------------------------------------------ #}
+        <footer class="flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-6 py-4
+                       dark:border-gray-800 dark:bg-gray-950/50">
+            <button type="reset"
+                    class="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition
+                           hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800">
+                清空
+            </button>
+
+            {# 送出走 linker。type="button"：這個表單沒有原生送出的路 #}
+            <button type="button"
+                    data-linker-call="example"
+                    data-linker-args="form"
+                    class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition
+                           hover:bg-indigo-500
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50
+                           active:bg-indigo-700">
+                建立專案
+            </button>
+        </footer>
+    </div>
+</form>

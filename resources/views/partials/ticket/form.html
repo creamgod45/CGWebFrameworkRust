@@ -1,0 +1,2 @@
+{#- 開單精靈的入口（PHP partials/ticket/form.blade.php）：server 每一步呼叫 next()；local 送出時一次 quickSubmit() -#}
+{% if wizard.variant == "local" %}{% include "partials/ticket/wizard-local.html" %}{% else %}{% include "partials/ticket/wizard-server.html" %}{% endif %}

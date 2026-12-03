@@ -1,0 +1,51 @@
+{#-
+    檔案列表（PHP partials/file/list.blade.php）。兩個入口共用：
+      1. pages/file/index        —— 正常導頁
+      2. render fragment mode=list —— render 的 page 模式（standalone，自帶選單）
+-#}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+
+<div class="file-page">
+    <div id="file-form-host" data-render-name="file">
+        {% include "partials/file/form.html" %}
+    </div>
+
+    <section class="file-list">
+        <h2 class="file-list-title">{{ __('file.list', count=list.total) }}</h2>
+
+        {% for file in list.files %}
+            <article class="file-card" data-file-row="{{ file.id }}">
+                <div class="file-card-icon" data-type="{{ file.type }}">
+                    {% if file.type == "image" and file.url %}
+                        <img src="{{ file.url }}" alt="">
+                    {% else %}
+                        <span>{{ file.extension_upper }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="file-card-body">
+                    <p class="file-card-name">{{ file.original_name }}</p>
+                    <p class="file-card-meta">{{ file.human_size }} · {{ file.mime_type }}</p>
+                    <p class="file-card-meta">{{ file.created_at or '' }}</p>
+                </div>
+
+                <div class="file-card-actions">
+                    {#- 保留 href：中鍵開新分頁、無 JS 時都走正常導頁 #}
+                    <a class="form-input-button fit" href="/file/view/{{ file.id }}"
+                       data-cg-event="fileView" data-render-name="file" data-param-id="{{ file.id }}">{{ __('file.view') }}</a>
+
+                    <button type="button" class="form-input-button fit"
+                            data-cg-event="fileEdit" data-param-id="{{ file.id }}">{{ __('file.edit') }}</button>
+
+                    <button type="button" class="form-input-button fit"
+                            data-cg-event="fileDelete" data-name="{{ file.original_name }}"
+                            data-notify-target="#file-form-host" data-url="/file/delete/{{ file.id }}">{{ __('file.delete') }}</button>
+                </div>
+            </article>
+        {% else %}
+            <p class="file-empty">{{ __('file.empty') }}</p>
+        {% endfor %}
+
+        {{ list.pager | safe }}
+    </section>
+</div>

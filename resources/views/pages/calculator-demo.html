@@ -1,0 +1,165 @@
+{% extends "layouts/base-ui.html" %}
+{% block body %}
+    <div class="cg-demo">
+        <h1 class="cg-demo-title">計算機：狀態存放區與宣告式綁定實測</h1>
+
+        <p class="cg-demo-note">
+            這台計算機的「記憶」完全不在 DOM 裡。按幾個鍵之後點「重新渲染這一塊」，
+            整段 HTML 會被伺服器回傳的新內容換掉 —— 顯示器、記憶值、紙帶都還在。
+            重新整理才會歸零，另開分頁則是全新的一台。
+        </p>
+
+        {#
+            一台計算機 = 一個 render-blade 物件。
+            名稱同時是狀態命名空間，所以底下第二台完全不會互相干擾。
+        #}
+        <section class="calc" id="calc-a"
+                 {{ cg_render_object("calcA", ["render", "state:read", "state:write"]) }}
+                 data-state-init="display=0 memory=0 showTape=false">
+            <h2>第一台（名稱 calcA）</h2>
+
+            {# 顯示器：零 JS。值由 calcKey 事件寫進狀態，這裡只是跟著變 #}
+            <output class="calc-display" data-state-text="display">0</output>
+
+            {# 錯誤列：有值才出現 #}
+            <p class="calc-error" data-state-show="error" role="alert">
+                <span data-state-text="error"></span>
+            </p>
+
+            {# 記憶列：hasMemory 為真才顯示 #}
+            <p class="calc-memory" data-state-show="hasMemory">
+                M = <span data-state-text="memory">0</span>
+                <button type="button" data-cg-event="calcKey" data-param-key="mem:read">取回</button>
+                <button type="button" data-cg-event="calcKey" data-param-key="mem:clear">清除記憶</button>
+            </p>
+
+            <div class="calc-keys">
+                {% for label, key, class in keypad %}
+                    <button type="button" class="calc-key {{ class }}"
+                            data-cg-event="calcKey" data-param-key="{{ key }}">{{ label }}</button>
+                {% endfor %}
+            </div>
+
+            {#
+                一個 input 同時掛兩層：
+                  data-state-bind  —— 值進狀態，重新渲染後自動還原
+                  data-cg-event    —— 選完立刻重算顯示字串
+                衍生值（display = entry + precision）綁定層算不出來，
+                所以交給 calcKey 的 'format' 分支。
+            #}
+            <label class="calc-precision">
+                小數位數
+                <select data-state-bind="precision"
+                        data-cg-event="calcKey" data-cg-on="change" data-param-key="format">
+                    <option value="auto">自動</option>
+                    <option value="0">0</option>
+                    <option value="2">2</option>
+                    <option value="4">4</option>
+                </select>
+            </label>
+
+            {# 紙帶：綁定層沒有清單渲染，calcKey 把它組成一段文字 #}
+            <p>
+                <button type="button" data-state-toggle="showTape">顯示 / 收起紙帶</button>
+            </p>
+            <pre class="calc-tape" data-state-show="showTape" data-state-text="tapeText"></pre>
+
+            <div class="calc-actions">
+                {# 整塊重渲染：證明狀態活在 DOM 之外 #}
+                <button type="button"
+                        data-cg-event="renderBlade"
+                        data-render-name="calculator-demo"
+                        data-render-method="components"
+                        data-render-target="#calc-a-server"
+                        data-param-a="1" data-param-op="+" data-param-b="1">
+                    重新渲染這一塊（固定算 1 + 1）
+                </button>
+
+                {# 明挑 params 送伺服器重算 #}
+                <button type="button"
+                        data-cg-event="calcServer"
+                        data-render-name="calculator-demo"
+                        data-render-target="#calc-a-server">
+                    用伺服器算目前這一式
+                </button>
+            </div>
+
+            <div id="calc-a-server" class="calc-server">尚未向伺服器要過結果</div>
+        </section>
+
+        {#
+            第二台：同一份模板、同一支事件，只有物件名稱不同。
+            兩台的狀態互不相干 —— 命名空間是從 data-render-blade-object 取的。
+        #}
+        <section class="calc" id="calc-b"
+                 {{ cg_render_object("calcB", ["render", "state:read", "state:write"]) }}
+                 data-state-init='{"display": 0, "memory": 0}'>
+            <h2>第二台（名稱 calcB）</h2>
+
+            <output class="calc-display" data-state-text="display">0</output>
+
+            <div class="calc-keys">
+                {% for label, key, class in keypad %}
+                    <button type="button" class="calc-key {{ class }}"
+                            data-cg-event="calcKey" data-param-key="{{ key }}">{{ label }}</button>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="cg-demo-slot">
+            <h2>沒有授權的第三台</h2>
+            <p class="cg-demo-note">
+                同樣的按鍵，但外面沒有 <code>@renderObject</code>。按下去什麼都不會發生，
+                console 會說明是哪個動作被拒絕。預設不給權就是這個意思。
+            </p>
+
+            <div class="calc-keys">
+                <button type="button" class="calc-key" data-cg-event="calcKey" data-param-key="1">1</button>
+                <button type="button" class="calc-key" data-cg-event="calcKey" data-param-key="2">2</button>
+                <button type="button" class="calc-key is-op" data-cg-event="calcKey" data-param-key="op:+">+</button>
+                <output class="calc-display" data-state-text="display">這格也讀不到狀態</output>
+            </div>
+        </section>
+
+        <section class="cg-demo-slot">
+            <h2>這個 demo 各自證明了什麼</h2>
+            <ul class="calc-list">
+                <li><strong>狀態活在 DOM 之外</strong>：整塊重渲染後顯示器、記憶值、紙帶都還在。</li>
+                <li><strong>命名空間隔離</strong>：兩台計算機共用模板與事件，狀態互不干擾。</li>
+                <li><strong>宣告式的邊界</strong>：顯示、開關、表單值零 JS；會算東西的一律寫成 CGEvent。</li>
+                <li><strong>衍生值要自己算</strong>：display = entry + precision，綁定層沒有 computed。</li>
+                <li><strong>清單也要自己組</strong>：紙帶是拼成字串再交給 <code>data-state-text</code>。</li>
+                <li><strong>初值宣告在容器上</strong>：<code>data-state-init</code> 兩種寫法各示範一台，
+                    只在 key 不存在時寫入，所以重新渲染不會蓋掉已經按出來的值。</li>
+                <li><strong>伺服器不信任狀態</strong>：送過去的只有明挑的三個值，型別、運算子、除以零都在後端再驗一次。</li>
+                <li><strong>預設不給權</strong>：第三台沒有物件包住，按了只有 console 訊息。</li>
+            </ul>
+        </section>
+    </div>
+
+    <style>
+        .calc { border: 1px solid #d4d4d8; border-radius: .5rem; padding: 1rem; margin-bottom: 1.5rem; max-width: 26rem; }
+        .calc h2 { font-size: 1rem; margin: 0 0 .75rem; }
+        .calc-display { display: block; font-size: 2rem; text-align: right; padding: .5rem .75rem;
+            background: #18181b; color: #fafafa; border-radius: .375rem; overflow-x: auto; }
+        .calc-error { color: #b91c1c; margin: .5rem 0 0; }
+        .calc-memory { display: flex; gap: .5rem; align-items: center; margin: .5rem 0 0; font-size: .875rem; }
+        .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: .375rem; margin-top: .75rem; }
+        .calc-key { padding: .625rem; border: 1px solid #d4d4d8; border-radius: .375rem; background: #fff; cursor: pointer; }
+        .calc-key:hover { background: #f4f4f5; }
+        .calc-key.is-op { background: #eef2ff; }
+        .calc-key.is-fn { background: #fafafa; color: #52525b; }
+        .calc-key.is-eq { background: #4f46e5; color: #fff; }
+        .calc-precision { display: block; margin-top: .75rem; font-size: .875rem; }
+        .calc-tape { background: #fafafa; border: 1px dashed #d4d4d8; border-radius: .375rem;
+            padding: .5rem; min-height: 3rem; font-size: .8125rem; white-space: pre-wrap; }
+        .calc-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+        .calc-actions button { padding: .5rem .75rem; border: 1px solid #d4d4d8; border-radius: .375rem;
+            background: #fff; cursor: pointer; }
+        .calc-server { margin-top: .75rem; padding: .625rem; border-radius: .375rem; background: #f4f4f5; font-size: .875rem; }
+        .calc-server-error { color: #b91c1c; margin: 0 0 .375rem; }
+        .calc-server-value { margin: 0 0 .375rem; font-size: 1rem; }
+        .calc-note { margin: .25rem 0 0; color: #52525b; font-size: .8125rem; }
+        .calc-list { line-height: 1.7; }
+    </style>
+{% endblock %}

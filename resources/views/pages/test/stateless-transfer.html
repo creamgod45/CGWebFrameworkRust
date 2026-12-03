@@ -1,0 +1,196 @@
+{#- PHP resources/views/pages/test/stateless-transfer.blade.php -#}
+{% extends "layouts/base-ui.html" %}
+
+{% block body %}
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6"
+          {{ linker_attrs }}
+          {{ cg_render_object("warehouseTransferDemo", ["render", "state:read", "state:write"]) }}>
+        <header class="overflow-hidden rounded-2xl bg-slate-950 px-6 py-7 text-white shadow-xl">
+            <div class="flex flex-wrap items-start justify-between gap-5">
+                <div class="max-w-3xl">
+                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-300">Stateless Linker · 業務可行性 Demo</p>
+                    <h1 class="mt-2 text-3xl font-bold tracking-tight">跨倉調貨申請中心</h1>
+                    <p class="mt-3 text-sm leading-6 text-slate-300">
+                        串接倉庫、商品、批次庫存、調貨單與明細。後端負責查詢、驗證、估價與交易鎖；瀏覽器只保存目前表單值。
+                    </p>
+                </div>
+
+                <dl class="grid min-w-64 grid-cols-2 gap-3 text-xs">
+                    <div class="rounded-xl bg-white/10 p-3">
+                        <dt class="text-slate-400">Transport</dt>
+                        <dd class="mt-1 font-mono font-semibold text-emerald-300">stateless</dd>
+                    </div>
+                    <div class="rounded-xl bg-white/10 p-3">
+                        <dt class="text-slate-400">Server UUID</dt>
+                        <dd class="mt-1 font-mono font-semibold text-emerald-300">none</dd>
+                    </div>
+                    <div class="rounded-xl bg-white/10 p-3">
+                        <dt class="text-slate-400">Capability</dt>
+                        <dd class="mt-1 font-semibold">signed URL</dd>
+                    </div>
+                    <div class="rounded-xl bg-white/10 p-3">
+                        <dt class="text-slate-400">Write safety</dt>
+                        <dd class="mt-1 font-semibold">transaction + lock</dd>
+                    </div>
+                </dl>
+            </div>
+        </header>
+
+        {% if not warehouses %}
+            <section class="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">
+                尚無展示資料。執行 <code class="rounded bg-amber-100 px-1.5 py-0.5">cargo run -- db:seed warehouse_transfer_demo</code>。
+            </section>
+        {% endif %}
+
+        <form id="warehouse-transfer-form" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            {{ csrf_field() }}
+            <input type="hidden" name="request_id" value="{{ request_id }}">
+            <input type="hidden" name="warehouse_stock_id" data-state-bind="warehouseStockId">
+
+            <div class="space-y-6">
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div class="mb-5 flex items-center gap-3">
+                        <span class="grid size-8 place-items-center rounded-full bg-indigo-600 text-sm font-bold text-white">1</span>
+                        <div>
+                            <h2 class="font-semibold text-slate-950 dark:text-white">選擇調撥路線</h2>
+                            <p class="text-xs text-slate-500">來源變更後，目的倉選項由後端重新載入。</p>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <label class="grid gap-1.5 text-sm font-medium">
+                            來源倉庫
+                            <select name="source_warehouse_id"
+                                    data-state-bind="sourceWarehouseId"
+                                    data-linker-call="changeSource"
+                                    data-linker-args="source_warehouse_id"
+                                    {% if not warehouses %}disabled{% endif %}>
+                                <option value="">請選擇來源倉</option>
+                                {% for warehouse in warehouses %}
+                                    <option value="{{ warehouse.id }}">{{ warehouse.code }} · {{ warehouse.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+
+                        <div id="warehouse-transfer-destination">
+                            {% with destination_warehouses = [] %}{% include "partials/test/warehouse-transfer/destinations.html" %}{% endwith %}
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div class="mb-5 flex items-center gap-3">
+                        <span class="grid size-8 place-items-center rounded-full bg-indigo-600 text-sm font-bold text-white">2</span>
+                        <div>
+                            <h2 class="font-semibold text-slate-950 dark:text-white">搜尋商品與批次</h2>
+                            <p class="text-xs text-slate-500">輸入 SKU 或名稱；查詢只回傳來源倉仍有可用量的批次。</p>
+                        </div>
+                    </div>
+
+                    <label class="grid gap-1.5 text-sm font-medium">
+                        商品 autocomplete
+                        <input type="search"
+                               name="product_query"
+                               autocomplete="off"
+                               placeholder="例如：ROUTER、感測器"
+                               data-state-bind="productQuery"
+                               data-linker-call="searchProducts"
+                               data-linker-on="blur"
+                               data-linker-debounce="350"
+                               data-linker-args="source_warehouse_id,product_query">
+                    </label>
+                    <p class="mt-1 text-xs text-slate-500" data-state-text="searchHint"></p>
+
+                    <div id="warehouse-transfer-products" class="mt-3">
+                        {% with stocks = [] %}{% include "partials/test/warehouse-transfer/products.html" %}{% endwith %}
+                    </div>
+
+                    <div id="warehouse-transfer-selected-stock" class="mt-4">
+                        {% with stock = none %}{% include "partials/test/warehouse-transfer/selected-stock.html" %}{% endwith %}
+                    </div>
+                </section>
+
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div class="mb-5 flex items-center gap-3">
+                        <span class="grid size-8 place-items-center rounded-full bg-indigo-600 text-sm font-bold text-white">3</span>
+                        <div>
+                            <h2 class="font-semibold text-slate-950 dark:text-white">數量、運送與申請理由</h2>
+                            <p class="text-xs text-slate-500">數量或運送方式改變時，後端即時計算重量、費用與到貨日。</p>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <label class="grid gap-1.5 text-sm font-medium">
+                            調貨數量
+                            <input type="number" min="1" step="1" name="quantity"
+                                   data-state-bind="quantity"
+                                   {{ cg_linker_bind([{"on": "input", "call": "quote", "debounce": 350, "args": "source_warehouse_id,destination_warehouse_id,warehouse_stock_id,quantity,shipping_method"}]) }}>
+                            <span class="text-xs font-normal text-slate-500">
+                                可調撥：<strong data-state-text="availableQuantity">0</strong>
+                                <span data-state-text="selectedUnit"></span>
+                            </span>
+                        </label>
+
+                        <label class="grid gap-1.5 text-sm font-medium">
+                            運送方式
+                            <select name="shipping_method"
+                                    data-state-bind="shippingMethod"
+                                    data-linker-call="quote"
+                                    data-linker-args="source_warehouse_id,destination_warehouse_id,warehouse_stock_id,quantity,shipping_method">
+                                <option value="standard">標準配送（3 天）</option>
+                                <option value="express">急件（1 天）</option>
+                                <option value="cold_chain">冷鏈配送（2 天）</option>
+                            </select>
+                        </label>
+
+                        <label class="grid gap-1.5 text-sm font-medium sm:col-span-2">
+                            申請理由
+                            <input type="text" name="reason" maxlength="160" placeholder="例如：南區專案緊急補貨" data-state-bind="reason">
+                        </label>
+
+                        <label class="grid gap-1.5 text-sm font-medium sm:col-span-2">
+                            備註
+                            <textarea name="notes" rows="3" maxlength="1000" placeholder="可選填收貨時段、聯絡窗口或特殊處理方式" data-state-bind="notes"></textarea>
+                        </label>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="space-y-4 lg:sticky lg:top-4 lg:self-start">
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Server quote</p>
+                    <h2 class="mt-1 text-lg font-semibold text-slate-950 dark:text-white">調貨估算</h2>
+
+                    <dl class="mt-4 space-y-3 text-sm">
+                        <div class="flex justify-between gap-3"><dt class="text-slate-500">SKU</dt><dd class="text-right font-medium" data-state-text="selectedSku">—</dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-slate-500">批次</dt><dd class="text-right font-medium" data-state-text="selectedBatch">—</dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-slate-500">數量</dt><dd class="text-right font-medium" data-state-text="quoteQuantity">—</dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-slate-500">總重量</dt><dd class="text-right font-medium" data-state-text="quoteWeight">—</dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-slate-500">預估到貨</dt><dd class="text-right font-medium" data-state-text="quoteArrival">—</dd></div>
+                        <div class="flex justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+                            <dt class="font-semibold">預估運費</dt>
+                            <dd class="text-lg font-bold text-indigo-600" data-state-text="quoteCost">—</dd>
+                        </div>
+                    </dl>
+
+                    <button type="button"
+                            class="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            data-linker-call="submit"
+                            data-linker-args="form"
+                            data-linker-confirm="庫存將立即轉為保留量，確定建立調貨申請？"
+                            data-linker-confirm-title="送出調貨申請"
+                            {% if not warehouses %}disabled{% endif %}>
+                        建立 Pending 申請
+                    </button>
+                </section>
+
+                <section class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs leading-5 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
+                    <strong class="block text-sm">為何這是 Stateless</strong>
+                    每次呼叫都攜帶完整欄位，後端重新查 model 並重新驗證。沒有 Linker instance cache；signed URL 成功後滑動續期，最終寫入由資料庫 transaction 保證。
+                </section>
+
+                <div id="warehouse-transfer-result"></div>
+            </aside>
+        </form>
+    </main>
+{% endblock %}

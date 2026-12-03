@@ -1,0 +1,46 @@
+{#-
+    筆記列表的外殼（PHP partials/note/list.blade.php）。這個 div 沒有 id：重新渲染的目標是
+    裡面的 #note-list-results。初值從伺服器帶下來；data-state-init 只在 key 不存在時寫入。
+-#}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+<div class="note-page"
+     {{ cg_render_object("noteList", ["render", "state:read", "state:write"]) }}
+     data-state-init='{{ list.filters | tojson }}'>
+
+    <div id="note-form-host" data-render-name="App\Http\Controllers\NoteController">
+        {% with note = none, notebooks = list.notebooks %}{% include "partials/note/form.html" %}{% endwith %}
+    </div>
+
+    <section class="note-filters">
+        <label>
+            {{ __('note.filter.keyword') }}
+            <input type="search" data-state-bind="keyword" data-cg-event="noteFilter" data-cg-on="input"
+                   placeholder="{{ __('note.filter.keyword_hint') }}">
+        </label>
+
+        <label>
+            {{ __('note.filter.notebook') }}
+            <select data-state-bind="notebook" data-cg-event="noteFilter" data-cg-on="change">
+                <option value="0">{{ __('note.filter.all_notebooks') }}</option>
+                {% for notebook in list.notebooks %}
+                    <option value="{{ notebook.id }}">{{ notebook.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            <input type="checkbox" data-state-bind="archived" data-cg-event="noteFilter" data-cg-on="change">
+            {{ __('note.filter.archived') }}
+        </label>
+
+        <button type="button" class="form-input-button fit" data-state-toggle="compact">{{ __('note.filter.compact') }}</button>
+
+        <p class="note-filter-hint" data-state-show="keyword">
+            {{ __('note.filter.searching') }}「<span data-state-text="keyword"></span>」
+        </p>
+    </section>
+
+    <div id="note-list-results">
+        {% include "partials/note/results.html" %}
+    </div>
+</div>

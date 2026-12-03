@@ -11,9 +11,13 @@ const locales = { 'zh-Hant': 'zh_TW', 'zh-TW': 'zh_TW', 'zh-HK': 'zh-HK', en: 'e
 const lang = document.documentElement.lang || '';
 const locale = locales[lang] ?? locales[lang.split('-')[0]] ?? 'zh_TW';
 
-window.locale = locale;
-window.trans = translations[locale] ?? translations.zh_TW;
-window.__ = (key, replace) => {
+// Pages on the PHP-style layout (layouts/base-ui.html) already printed every group the page needs
+// (partials/translations.html); only fill in for pages without it.
+if (window.trans === undefined) {
+    window.locale = locale;
+    window.trans = translations[locale] ?? translations.zh_TW;
+}
+window.__ ??= (key, replace) => {
     const line = String(key)
         .split('.')
         .reduce(

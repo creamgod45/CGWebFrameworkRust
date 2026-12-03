@@ -1,0 +1,3 @@
+{#- render 的 page 模式（PHP partials/budget/index.blade.php）：整頁換掉，自帶選單 -#}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+{% include "partials/budget/panel.html" %}

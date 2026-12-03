@@ -29,6 +29,7 @@ pub struct Alert {
     close_label: String,
     visibility_key: String,
     seed: String,
+    callout: bool,
     node: NodeParts,
 }
 
@@ -54,7 +55,17 @@ impl Alert {
             close_label: "關閉通知".to_owned(),
             visibility_key: "visible".to_owned(),
             seed: format!("alert-{}", crate::html::next_instance()),
+            callout: false,
             node: NodeParts::default(),
+        }
+    }
+
+    /// A callout: the same feedback as an `<aside>` (PHP `Callout`, which extends `Alert`).
+    #[must_use]
+    pub fn callout(message: impl Into<Content>) -> Self {
+        Self {
+            callout: true,
+            ..Self::new(message)
         }
     }
 
@@ -196,11 +207,17 @@ impl Component for Alert {
         }
 
         let kind = format!("cg-feedback--{}", self.kind);
-        html.push_str("<div");
-        html.push_str(&attributes.render(&["cg-feedback", "cg-alert", &kind]));
+        let (tag, class, component) = if self.callout {
+            ("aside", "cg-callout", "callout")
+        } else {
+            ("div", "cg-alert", "alert")
+        };
+        html.push('<');
+        html.push_str(tag);
+        html.push_str(&attributes.render(&["cg-feedback", class, &kind]));
         let _ = write!(
             html,
-            " data-component=\"alert\" role=\"{role}\" aria-live=\"{live}\" aria-atomic=\"true\""
+            " data-component=\"{component}\" role=\"{role}\" aria-live=\"{live}\" aria-atomic=\"true\""
         );
         if self.dismissible {
             let _ = write!(html, " data-state-show=\"{visibility}\"");
@@ -238,6 +255,6 @@ impl Component for Alert {
             );
         }
 
-        html.push_str("</div>");
+        html.push_str(if self.callout { "</aside>" } else { "</div>" });
     }
 }

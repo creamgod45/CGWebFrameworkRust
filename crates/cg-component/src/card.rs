@@ -415,6 +415,7 @@ mod tests {
             alias: "card",
             instance: Some("i-1".to_owned()),
             referer: None,
+            locale: None,
         };
         let mut linker = CardLinker::default();
         let mut params = Args::new();

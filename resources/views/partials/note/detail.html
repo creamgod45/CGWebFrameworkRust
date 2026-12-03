@@ -1,0 +1,18 @@
+{#- 單篇明細（PHP partials/note/detail.blade.php）：沒有自己的 renderObject，沿用外層 -#}
+<article class="note-detail">
+    <h2 class="note-detail-title">{{ note.title }}</h2>
+    <p class="note-detail-meta">
+        {% if note.notebook %}<span class="note-chip is-{{ note.notebook.color }}">{{ note.notebook.name }}</span>{% endif %}
+        {% for tag in note.tags %}<span class="note-chip">#{{ tag }}</span>{% endfor %}
+        <span>{{ __('note.updated_at', date=note.updated_at) }}</span>
+    </p>
+
+    {#- 內容逃逸後才換行：nl2br(e($x)) #}
+    <div class="note-detail-body">{{ note.body | nl2br }}</div>
+
+    <div class="note-detail-actions">
+        <button type="button" class="form-input-button fit" data-cg-event="noteEdit" data-param-id="{{ note.id }}">{{ __('note.edit') }}</button>
+        <a class="form-input-button fit" href="/note/index"
+           data-cg-event="renderBlade" data-render-name="note" data-render-method="page" data-param-mode="list">{{ __('note.back') }}</a>
+    </div>
+</article>

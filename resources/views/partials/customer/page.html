@@ -1,0 +1,11 @@
+{#- 檢視頁的 body 內容（PHP partials/customer/page.blade.php）；standalone 時自帶選單 -#}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+<div class="customer-page">
+    {#- 明細在伺服器端就地渲染（PHP @renderInline），不多付一趟往返 #}
+    <div id="customer-detail-host" class="customer-detail-host">
+        {% include "partials/customer/detail.html" %}
+    </div>
+    <noscript>
+        <p class="customer-empty">{{ __('customer.noscript') }} <a href="/customer/index">{{ __('customer.back') }}</a></p>
+    </noscript>
+</div>

@@ -81,6 +81,11 @@ impl NodeParts {
         self.render_auto = Some(runtime::render_auto(name, method, params));
     }
 
+    /// Whether a Linker (stateful or stateless) is mounted.
+    pub(crate) const fn has_linker(&self) -> bool {
+        self.linker.is_some()
+    }
+
     /// Appends space-separated tokens to an attribute, keeping each once (PHP `attributeTokens`).
     pub(crate) fn add_tokens(&mut self, name: &str, tokens: &str) {
         let mut all: Vec<String> = match self.attributes.get(name) {

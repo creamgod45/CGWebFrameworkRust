@@ -227,3 +227,86 @@ options!(
         Range => "range",
     }
 );
+
+options!(
+    /// Table cell alignment: `start`, `center`, `end`.
+    CellAlign ("Column align") {
+        Start => "start",
+        Center => "center",
+        End => "end",
+    }
+);
+
+options!(
+    /// Container-query breakpoints for table columns and stacking: `sm`, `md`, `lg`, `xl`.
+    Breakpoint ("breakpoint") {
+        Sm => "sm",
+        Md => "md",
+        Lg => "lg",
+        Xl => "xl",
+    }
+);
+
+options!(
+    /// Table scroll height: `sm`, `md`, `lg`, `xl`, `screen`.
+    MaxHeight ("Table maxHeight") {
+        Sm => "sm",
+        Md => "md",
+        Lg => "lg",
+        Xl => "xl",
+        Screen => "screen",
+    }
+);
+
+options!(
+    /// Where table filters show: in a `dropdown` or `inline`.
+    FiltersLayout ("Table filtersLayout") {
+        Dropdown => "dropdown",
+        Inline => "inline",
+    }
+);
+
+options!(
+    /// `length` (counts the total), `simple` (no count), `cursor` (no count, no offset).
+    PaginationMode ("Table paginationMode") {
+        Length => "length",
+        Simple => "simple",
+        Cursor => "cursor",
+    }
+);
+
+options!(
+    /// Table image sizes: `xs` 24px, `sm` 32px, `md` 48px, `lg` 72px.
+    ImageSize ("ImageColumn size") {
+        Xs => "xs",
+        Sm => "sm",
+        Md => "md",
+        Lg => "lg",
+    }
+);
+
+impl ImageSize {
+    #[must_use]
+    pub const fn pixels(self) -> u32 {
+        match self {
+            Self::Xs => 24,
+            Self::Sm => 32,
+            Self::Md => 48,
+            Self::Lg => 72,
+        }
+    }
+}
+
+options!(
+    /// Editable table cell input types.
+    CellInputType ("TextInputColumn type") {
+        Text => "text",
+        Number => "number",
+        Email => "email",
+        Url => "url",
+        Tel => "tel",
+        Date => "date",
+        Time => "time",
+        DateTimeLocal => "datetime-local",
+    }
+);

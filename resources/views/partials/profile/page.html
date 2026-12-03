@@ -1,0 +1,62 @@
+{#-
+    個人資料頁的 body 內容（PHP partials/profile/page.blade.php）。正常導頁與 render 的 page 模式共用；
+    page 模式會整個換掉 document.body，所以 standalone 時要自帶選單。
+-#}
+{% import "components/forms.html" as forms %}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+
+<form class="w-full bg-slate-100" method="POST" action="/profile" enctype="multipart/form-data">
+    {{ csrf_field() }}
+    {% include "partials/form-errors.html" %}
+
+    {#- 未驗證時直接把 callout 顯示在表單頂部，動作走 POST /verification/send #}
+    {% if profile.notice %}
+        {% with payload = profile.notice %}{% include "partials/notify/notification.html" %}{% endwith %}
+    {% endif %}
+
+    <div class="form-input-grid">
+        <label>{{ __('view.components.avatar') }}</label>
+        <div class="profile-avatar">
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar }}" alt="{{ profile.name }}" class="profile-avatar-image">
+            {% else %}
+                <span class="profile-avatar-empty">{{ profile.initial }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {#- FileDrop：完成後在容器內產生 <input type="hidden" name="avatar_file">；guard strict 擋住上傳中的送出 #}
+    <div class="form-input-grid">
+        <label>{{ __('view.components.avatar_upload') }}</label>
+        <div>
+            {{ file_drop("avatar_file",
+                single=true,
+                accept=["image/jpeg", "image/png", "image/webp"],
+                max_size="10MB",
+                chunk="1MB",
+                behavior="manual",
+                dropzone=false,
+                layout="tag",
+                thumbnail=[160, 160, "cover"],
+                preview=[true, false, false],
+                existing=[{"id": none, "name": profile.avatar_name, "size": 0, "mime": "image/*", "url": profile.avatar}] if profile.avatar else [],
+                removed_field="remove_avatar",
+                guard="strict") }}
+        </div>
+    </div>
+
+    {#- 無 JS 的退路：原生上傳仍然可用 #}
+    <noscript>
+        {{ forms.input_file("avatar", __('view.components.avatar_upload'), accept="image/jpeg,image/png,image/webp") }}
+        {% if profile.avatar %}{{ forms.input_checkbox("remove_avatar", __('view.components.avatar_remove')) }}{% endif %}
+    </noscript>
+
+    {{ forms.input_text("name", __('view.components.name'), value=old("name", profile.name)) }}
+    {#- username 與 email 不在這頁改：前者是登入識別、後者要重新驗證 #}
+    {{ forms.input_text("username", __('view.components.username'), value=profile.username or '', attrs={"disabled": "disabled", "readonly": "readonly"}) }}
+    {{ forms.input_text("email", __('view.components.email'), value=profile.email, attrs={"disabled": "disabled", "readonly": "readonly"}) }}
+
+    <div class="form-input-grid">
+        {{ forms.submit(__('profile.save'), type="full", submit=true) }}
+    </div>
+</form>

@@ -1,0 +1,101 @@
+{#- 單張明細 + 往返訊息 + 編輯紀錄（PHP partials/issue/detail.blade.php）。沒有自己的物件邊界，沿用外層 -#}
+<article class="issue-detail" id="issue-detail-host">
+    <header class="issue-detail-head">
+        <p class="issue-card-head">
+            <span class="issue-code">{{ issue.code }}</span>
+            <span class="issue-chip is-{{ issue.status }}">{{ issue.status_label }}</span>
+            <span class="issue-chip">{{ issue.product_label }}</span>
+            <span class="issue-chip">{{ issue.category_label }}</span>
+        </p>
+        <h2 class="issue-detail-subject">{{ issue.subject }}</h2>
+    </header>
+
+    <dl class="issue-detail-meta">
+        <dt>{{ __('issue.field.customer') }}</dt>
+        <dd>{{ issue.customer or '—' }}</dd>
+        <dt>{{ __('issue.field.handler') }}</dt>
+        <dd>{{ issue.handler or __('issue.unassigned') }}</dd>
+        <dt>{{ __('issue.field.assignees') }}</dt>
+        <dd>{{ issue.assignees or '—' }}</dd>
+        <dt>{{ __('issue.field.reporter') }}</dt>
+        <dd>{{ issue.reporter or '—' }}</dd>
+    </dl>
+
+    {#- 逃逸後才換行。順序反過來會把 <br> 一起逃掉 #}
+    <div class="issue-detail-body">{{ issue.description | nl2br }}</div>
+
+    {% if issue.files %}
+        <section class="issue-detail-files">
+            <h3>{{ __('issue.field.files') }}</h3>
+            {% with files = issue.files %}{% include "partials/issue/attachments.html" %}{% endwith %}
+        </section>
+    {% endif %}
+
+    {#- 往返訊息。內部備註已在查詢層過濾，is-internal 只是標給處理端看 #}
+    <section class="issue-conversation">
+        <h3>{{ __('issue.conversation') }}</h3>
+        {% for comment in issue.comments %}
+            <article class="issue-comment{% if comment.internal %} is-internal{% endif %}">
+                <p class="issue-comment-head">
+                    <strong>{{ comment.user_name }}</strong>
+                    <span>{{ comment.created_at }}</span>
+                    {% if comment.internal %}<span class="issue-chip is-pending">{{ __('issue.internal_badge') }}</span>{% endif %}
+                </p>
+                <div class="issue-comment-body">{{ comment.body | nl2br }}</div>
+            </article>
+        {% else %}
+            <p class="issue-empty">{{ __('issue.no_comments') }}</p>
+        {% endfor %}
+
+        {#- 能不能回由伺服器決定；送出時 IssueLinker::reply 會再判一次 #}
+        {% if issue.can_comment %}
+            <div class="issue-reply" {{ cg_render_object("issueReply", ["render", "state:read", "state:write"]) }}>
+                <textarea name="body" rows="3" maxlength="4000" data-state-bind="body" placeholder="{{ __('issue.reply_placeholder') }}"></textarea>
+                {% if issue.can_view_internal %}
+                    <label class="issue-reply-internal">
+                        <input type="checkbox" name="internal" value="1" data-state-bind="internal">
+                        {{ __('issue.internal_note') }}
+                    </label>
+                {% endif %}
+                <button type="button" class="form-input-button fit"
+                        data-linker-call="reply" data-linker-args="body,internal"
+                        data-linker-extra='{"id": {{ issue.id }}}'>{{ __('issue.reply') }}</button>
+            </div>
+        {% endif %}
+    </section>
+
+    {#- 編輯紀錄：user_name 是快照，人被刪掉之後仍看得到是誰改的 #}
+    <section class="issue-revisions">
+        <h3>{{ __('issue.revisions') }}</h3>
+        {% for revision in issue.revisions %}
+            <article class="issue-revision">
+                <p class="issue-revision-head">
+                    <strong>{{ revision.user_name }}</strong>
+                    <span>{{ revision.created_at }}</span>
+                    {% if revision.note %}<em>{{ revision.note }}</em>{% endif %}
+                </p>
+                <ul>
+                    {% for line in revision.lines %}
+                        <li>{{ line.field }}：{{ line.from or '—' }} → {{ line.to or '—' }}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+        {% else %}
+            <p class="issue-empty">{{ __('issue.no_revisions') }}</p>
+        {% endfor %}
+    </section>
+
+    <footer class="issue-detail-actions">
+        <a class="form-input-button fit" href="/issue/index"
+           data-cg-event="renderBlade" data-render-name="issue" data-render-method="page" data-param-mode="list">{{ __('issue.back') }}</a>
+
+        {#- 能改成什麼由伺服器的轉移表決定，模板只是把允許的畫出來 #}
+        {% for target in issue.reporter_targets %}
+            <button type="button" class="form-input-button fit"
+                    data-linker-call="changeStatus"
+                    data-linker-args='{"id": {{ issue.id }}, "status": "{{ target.value }}"}'
+                    data-linker-confirm="{{ __('issue.confirm_status', status=target.label) }}"
+                    data-linker-confirm-title="{{ target.label }}">{{ target.label }}</button>
+        {% endfor %}
+    </footer>
+</article>

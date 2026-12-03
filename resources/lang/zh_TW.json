@@ -1,0 +1,666 @@
+{
+    "admin/customer": {
+        "title": "客戶（來自 admin/customer.php）",
+        "list": ":count 位客戶",
+        "deep": {
+            "nested": {
+                "key": "深層 :thing"
+            }
+        },
+        "only_en": "僅限英文行"
+    },
+    "admin": {
+        "customer": {
+            "title": "客戶（來自 admin.php 陣列）"
+        }
+    },
+    "auth": {
+        "throttle": "登入嘗試次數過多。請在 :seconds 秒後再試。",
+        "failed": "這些憑證與我們的記錄不符。",
+        "password": "提供的密碼不正確。",
+        "welcome": "歡迎回來，:name",
+        "registered": {
+            "title": "註冊完成",
+            "message": "帳號已建立，驗證信將寄到 :email。",
+            "start": "開始使用",
+            "resend": "重寄驗證信"
+        },
+        "verification": {
+            "title": "請先驗證 Email",
+            "notice": "驗證信已寄到 :email，點開信中的連結即可完成驗證。",
+            "done": "Email 驗證完成。",
+            "sent": "驗證信已寄到 :email。",
+            "already": "這個帳號已經完成驗證。",
+            "disabled": "Email 驗證尚未啟用（User 未實作 MustVerifyEmail）。"
+        },
+        "logout": "您已登出。",
+        "logout_button": "登出"
+    },
+    "budget": {
+        "index": "預算",
+        "not_found": "找不到這筆預算",
+        "saved": "已儲存",
+        "deleted": "已刪除",
+        "edit": "編輯預算",
+        "test": "測試"
+    },
+    "customer": {
+        "index": "客戶",
+        "create": "建立客戶",
+        "list": "客戶清單（共 :count 筆）",
+        "empty": "還沒有任何客戶。",
+        "view": "檢視",
+        "noscript": "這個頁面需要 JavaScript 才能顯示明細。",
+        "back": "回到清單",
+        "created_at": "建立於 :date",
+        "edit": "編輯",
+        "delete": "刪除",
+        "cancel": "取消編輯",
+        "save": "儲存變更",
+        "confirm_delete": "確定要刪除「:name」嗎？此操作無法復原。",
+        "created": "已建立客戶「:name」。",
+        "updated": "已更新客戶「:name」。",
+        "deleted": "已刪除客戶「:name」。",
+        "mode": {
+            "create": "新增客戶",
+            "edit": "編輯「:name」"
+        },
+        "search": "搜尋客戶",
+        "search_hint": "姓名或電子信箱",
+        "search_result": "符合 :count",
+        "missing": "找不到這筆客戶。",
+        "validation": {
+            "email_taken": "這個電子信箱已經被使用",
+            "name": "請輸入客戶名稱",
+            "email": "請輸入電子信箱"
+        }
+    },
+    "emails": {
+        "verify": {
+            "subject": "請驗證你的 :app 帳號 Email",
+            "preview": "點一下按鈕即可完成 :app 的 Email 驗證。",
+            "heading": "驗證你的 Email",
+            "greeting": ":name 你好，",
+            "body": "為了確認這個信箱屬於你，請點下方按鈕完成驗證。完成後才能收到 :app 的重要通知。",
+            "button": "驗證 Email",
+            "expire": "這個連結將在 :minutes 分鐘後失效。",
+            "fallback": "按鈕無法點擊的話，請複製下面的網址到瀏覽器開啟：",
+            "ignore": "如果你沒有註冊這個帳號，直接忽略這封信即可，不會有任何動作發生。"
+        }
+    },
+    "file": {
+        "index": "檔案",
+        "create": "上傳檔案",
+        "list": "檔案清單（共 :count 筆）",
+        "empty": "還沒有任何檔案。",
+        "upload": "上傳",
+        "view": "檢視",
+        "edit": "重新命名",
+        "delete": "刪除",
+        "download": "下載",
+        "save": "儲存",
+        "cancel": "取消",
+        "back": "回到清單",
+        "uploaded_at": "上傳於 :date",
+        "no_preview": "這個格式沒有內建預覽，請下載後開啟。",
+        "missing": "資料庫有這筆記錄，但磁碟上找不到檔案。可能已被手動刪除。",
+        "noscript": "這個頁面需要 JavaScript 才能顯示明細。",
+        "confirm_delete": "確定要刪除「:name」嗎？檔案會從磁碟上移除，無法復原。",
+        "updated": "已更新「:name」。",
+        "deleted": "已刪除「:name」。",
+        "mode": {
+            "create": "上傳新檔案",
+            "edit": "重新命名「:name」"
+        },
+        "fields": {
+            "name": "顯示名稱",
+            "stored": "實際存檔名",
+            "type": "類別",
+            "mime": "MIME",
+            "size": "大小",
+            "disk": "儲存位置"
+        },
+        "validation": {
+            "name": "請輸入顯示名稱"
+        }
+    },
+    "filedrop": {
+        "drop": "把檔案拖進來，或",
+        "browse": "選擇檔案",
+        "upload": "開始上傳",
+        "upload_all": "全部上傳（:count）",
+        "cancel": "中斷",
+        "retry": "重試",
+        "remove": "移除",
+        "rename": "重新命名",
+        "rename_hint": "顯示名稱",
+        "empty": "尚未選擇檔案",
+        "queue": "佇列：:done / :total",
+        "columns": {
+            "name": "檔名",
+            "size": "大小",
+            "status": "狀態",
+            "actions": "操作"
+        },
+        "status": {
+            "idle": "待處理",
+            "invalid": "不符合條件",
+            "queued": "等待上傳",
+            "uploading": "上傳中",
+            "paused": "已暫停",
+            "finalizing": "處理中",
+            "done": "完成",
+            "failed": "失敗",
+            "cancelled": "已中斷"
+        },
+        "errors": {
+            "too_many": "最多只能上傳 :max 個檔案",
+            "too_large": "檔案超過 :max",
+            "bad_type": "不支援的檔案格式",
+            "offset": "傳輸位置不同步，已自動續傳",
+            "network": "連線中斷",
+            "server": "伺服器錯誤（:status）",
+            "aborted": "已由使用者中斷"
+        },
+        "server_busy": "伺服器忙碌中，稍候繼續…",
+        "guard": {
+            "blocked": "還有檔案正在上傳，請等待完成或先移除再送出。",
+            "blocked_failed": "有檔案上傳失敗，請重試或移除後再送出。"
+        }
+    },
+    "issue": {
+        "index": "問題單",
+        "view": "檢視",
+        "edit": "編輯",
+        "save": "儲存變更",
+        "submit": "送出問題單",
+        "cancel": "取消編輯",
+        "back": "回到列表",
+        "empty": "沒有符合的問題單。",
+        "unassigned": "尚未指派",
+        "no_customer": "不指定客戶",
+        "no_revisions": "還沒有編輯紀錄。",
+        "existing_files": "已上傳的附件",
+        "conversation": "往返訊息",
+        "no_comments": "還沒有訊息。",
+        "reply_placeholder": "輸入回覆內容…",
+        "reply": "送出回覆",
+        "replied": "已送出回覆。",
+        "internal_note": "內部備註（開單者看不到）",
+        "internal_badge": "內部",
+        "closed_no_comment": "這張單已結案，不能再回覆。",
+        "revisions": "編輯紀錄",
+        "updated_at": "更新於 :date",
+        "files_count": "附件 :count",
+        "revisions_count": "異動 :count",
+        "missing": "找不到這張問題單。",
+        "mode": {
+            "create": "開立問題單",
+            "edit": "編輯 :code"
+        },
+        "field": {
+            "code": "單號",
+            "subject": "主旨",
+            "description": "問題描述",
+            "product": "產品",
+            "category": "問題種類",
+            "customer": "客戶",
+            "files": "附件",
+            "status": "狀態",
+            "handler": "處理者",
+            "assignees": "接手者",
+            "reporter": "開單者",
+            "updated_at": "更新時間"
+        },
+        "product": {
+            "core": "核心系統",
+            "portal": "入口網",
+            "mobile": "行動版",
+            "integration": "介接"
+        },
+        "category": {
+            "bug": "程式問題",
+            "question": "使用問題",
+            "feature": "功能需求",
+            "billing": "帳務",
+            "other": "其他"
+        },
+        "status": {
+            "open": "待處理",
+            "progress": "處理中",
+            "pending": "等待回覆",
+            "resolved": "已處理",
+            "closed": "已結案"
+        },
+        "filter": {
+            "keyword": "搜尋",
+            "keyword_hint": "單號、主旨或內容",
+            "any": "全部",
+            "matched": "符合 "
+        },
+        "created": "已建立問題單 :code。",
+        "updated": "已更新問題單 :code。",
+        "assigned": ":code 的處理者改為 :name。",
+        "status_changed": "狀態已改為 :status。",
+        "transition_denied": "不能從「:from」直接改成「:to」。",
+        "confirm_status": "確定要把狀態改成「:status」嗎？",
+        "validation": {
+            "product": "請選擇有效的產品",
+            "category": "請選擇有效的問題種類",
+            "customer": "這個客戶不屬於你",
+            "status": "不支援的狀態",
+            "handler": "找不到這個處理者"
+        },
+        "revision": {
+            "by_comment": "因回覆而變更",
+            "created": "建立問題單"
+        },
+        "admin": {
+            "title": "問題單管理",
+            "actions": "動作",
+            "selected": "已選取 ",
+            "bulk_status": "批次改狀態",
+            "bulk_assign": "批次指派",
+            "bulk_delete": "批次刪除",
+            "apply": "套用",
+            "confirm_delete": "確定要刪除選取的問題單嗎？此操作無法復原。"
+        },
+        "bulk_result": "完成 :done 筆，跳過 :skipped 筆。"
+    },
+    "linker": {
+        "validation": "有欄位需要修正。",
+        "policy": "沒有權限執行這個動作。",
+        "expired": "這個畫面閒置太久了，請重新整理後再試一次。",
+        "conflict": "資料在別的地方被改過了，請重新整理。",
+        "busy": "操作忙碌中，請稍後再試。",
+        "not_found": "找不到這筆資料。",
+        "fatal": "系統發生錯誤，已記錄。",
+        "unknown_method": "不支援的操作。",
+        "referer": "這個請求不是從允許的頁面發出的。",
+        "unauthenticated": "請先登入。",
+        "unverified": "請先完成 Email 驗證。",
+        "halted": "已在 dd() 中斷，內容見除錯面板。",
+        "network": "網路連線失敗，這次操作可能沒有完成。恢復連線後請再試一次。",
+        "unavailable": "伺服器暫時無法回應，請稍後再試。",
+        "offline": "目前離線。已輸入的內容還在畫面上，恢復連線後再送出即可。"
+    },
+    "note": {
+        "index": "筆記",
+        "view": "檢視",
+        "edit": "編輯",
+        "delete": "刪除",
+        "back": "回到列表",
+        "save": "儲存",
+        "cancel": "取消編輯",
+        "archive_action": "封存",
+        "unarchive": "取消封存",
+        "archived_badge": "已封存",
+        "list": "筆記（共 :count 篇）",
+        "empty": "還沒有任何筆記。",
+        "updated_at": "更新於 :date",
+        "count_prefix": "內容字數：",
+        "count_suffix": " 字",
+        "mode": {
+            "create": "新增筆記",
+            "edit": "編輯「:title」"
+        },
+        "field": {
+            "title": "標題",
+            "body": "內容",
+            "notebook": "分類",
+            "no_notebook": "未分類",
+            "tags": "標籤",
+            "tags_hint": "以逗號分隔，最多 10 個",
+            "pinned": "釘選在最上面"
+        },
+        "filter": {
+            "keyword": "搜尋",
+            "keyword_hint": "標題或內容",
+            "notebook": "分類",
+            "all_notebooks": "全部分類",
+            "archived": "只看已封存",
+            "compact": "精簡模式",
+            "searching": "目前搜尋："
+        },
+        "created": "已建立筆記「:title」。",
+        "updated": "已更新筆記「:title」。",
+        "deleted": "已刪除筆記「:title」。",
+        "archived": "已封存「:title」。",
+        "unarchived": "已取消封存「:title」。",
+        "confirm_delete": "確定要刪除「:title」嗎？此操作無法復原。"
+    },
+    "pagination": {
+        "label": "分頁導覽",
+        "next": "下一頁 &raquo;",
+        "previous": "&laquo; 上一頁"
+    },
+    "passwords": {
+        "reset": "您的密碼已重設。",
+        "sent": "我們已將密碼重設連結寄送至您的電子郵件。",
+        "user": "我們找不到使用此電子郵件地址的使用者。",
+        "token": "此密碼重設權杖無效。",
+        "throttled": "請稍候再重試。"
+    },
+    "profile": {
+        "title": "個人資料",
+        "save": "儲存",
+        "saved": "個人資料已更新。",
+        "preview_invite": "預覽驗證信"
+    },
+    "ticket": {
+        "index": "工單",
+        "create": "開新工單",
+        "create_quick": "快速開單",
+        "view": "檢視",
+        "preview": "快速預覽",
+        "preview_hint": "從左邊的清單挑一張單，明細會顯示在這裡。",
+        "back": "回到列表",
+        "empty": "沒有符合的工單。",
+        "unassigned": "尚未指派",
+        "disabled": "已停用",
+        "updated_at": "更新於 :date",
+        "created": "已建立工單 :code。",
+        "yes": "是",
+        "no": "否",
+        "field": {
+            "code": "單號",
+            "title": "主旨",
+            "description": "問題描述",
+            "product": "產品",
+            "category": "問題種類",
+            "status": "狀態",
+            "enable": "立即生效",
+            "reporter": "開單者",
+            "assignee": "處理者",
+            "updated_at": "更新時間"
+        },
+        "filter": {
+            "keyword": "關鍵字",
+            "keyword_hint": "單號、主旨或內容",
+            "any": "不限",
+            "matched": "符合 "
+        },
+        "wizard": {
+            "title": "開新工單",
+            "step1": "產品與分類",
+            "step1_hint": "先決定影響範圍",
+            "step2": "主旨與描述",
+            "step2_hint": "把問題說清楚",
+            "step3": "確認送出",
+            "step3_hint": "再看一次就送出",
+            "next": "下一步",
+            "back": "上一步",
+            "submit": "送出工單",
+            "restart": "重新填寫",
+            "restart_confirm": "目前填的內容會全部清掉，確定嗎？",
+            "local_title": "快速開單（本地版）",
+            "local_note": "這個版本在按下送出之前不會連線。送出時才一次驗證，有問題會把你帶回出錯的那一步。",
+            "mode": {
+                "server": "伺服器版：每一步都送去驗證，跳步跳不過去",
+                "local": "本地版：送出前不連線，草稿只活在這個分頁"
+            }
+        },
+        "guide": {
+            "open": "開單說明",
+            "title": "開單流程",
+            "step1": "選好產品與問題種類 —— 這決定單子會分派給誰。",
+            "step2": "主旨寫一句話講完，描述放重現步驟與預期結果。",
+            "step3": "確認頁會把填過的東西列出來，沒問題再送出。",
+            "note": "每一步的欄位都由伺服器驗過，前端跳步不會生效。"
+        },
+        "validation": {
+            "product": "請選擇產品。",
+            "category": "請選擇問題種類。",
+            "title": "主旨必填，且不超過 160 個字。",
+            "description": "問題描述不能超過 255 個字。"
+        }
+    },
+    "validation": {
+        "enum": "選取的 :attribute 無效。",
+        "exists": "選取的 :attribute 無效。",
+        "in": "選取的 :attribute 無效。",
+        "current_password": "密碼不正確。",
+        "array_keys": ":attribute 欄位只能包含以下索引鍵：:values。",
+        "ascii": ":attribute 欄位只能包含單位元組的英數字元和符號。",
+        "alpha_num": ":attribute 欄位只能包含字母和數字。",
+        "alpha": ":attribute 欄位只能包含字母。",
+        "alpha_dash": ":attribute 欄位只能包含字母、數字、連字號和底線。",
+        "doesnt_start_with": ":attribute 欄位不得以以下任何項目開頭：:values。",
+        "lte": {
+            "array": ":attribute 欄位不得包含超過 :value 個項目。",
+            "file": ":attribute 欄位必須小於或等於 :value KB。",
+            "string": ":attribute 欄位必須少於或等於 :value 個字元。",
+            "numeric": ":attribute 欄位必須小於或等於 :value。"
+        },
+        "max": {
+            "array": ":attribute 欄位不得包含超過 :max 個項目。",
+            "file": ":attribute 欄位不得大於 :max KB。",
+            "string": ":attribute 欄位不得超過 :max 個字元。",
+            "numeric": ":attribute 欄位不得大於 :max。"
+        },
+        "max_digits": ":attribute 欄位不得包含超過 :max 位數。",
+        "doesnt_end_with": ":attribute 欄位不得以以下任何項目結尾：:values。",
+        "doesnt_contain": ":attribute 欄位不得包含以下任何項目：:values。",
+        "date_format": ":attribute 欄位必須符合格式 :format。",
+        "extensions": ":attribute 欄位必須具有以下其中一種副檔名：:values。",
+        "gt": {
+            "array": ":attribute 欄位必須包含超過 :value 個項目。",
+            "file": ":attribute 欄位必須大於 :value KB。",
+            "string": ":attribute 欄位必須多於 :value 個字元。",
+            "numeric": ":attribute 欄位必須大於 :value。"
+        },
+        "lt": {
+            "array": ":attribute 欄位必須包含少於 :value 個項目。",
+            "file": ":attribute 欄位必須小於 :value KB。",
+            "string": ":attribute 欄位必須少於 :value 個字元。",
+            "numeric": ":attribute 欄位必須小於 :value。"
+        },
+        "between": {
+            "array": ":attribute 欄位必須包含介於 :min 和 :max 個項目。",
+            "file": ":attribute 欄位必須介於 :min 和 :max KB 之間。",
+            "string": ":attribute 欄位必須介於 :min 和 :max 個字元之間。",
+            "numeric": ":attribute 欄位必須介於 :min 和 :max 之間。"
+        },
+        "filled": ":attribute 欄位必須有值。",
+        "min": {
+            "array": ":attribute 欄位至少必須包含 :min 個項目。",
+            "file": ":attribute 欄位至少必須有 :min KB。",
+            "string": ":attribute 欄位至少必須有 :min 個字元。",
+            "numeric": ":attribute 欄位至少必須為 :min。"
+        },
+        "min_digits": ":attribute 欄位至少必須包含 :min 位數。",
+        "gte": {
+            "array": ":attribute 欄位必須包含 :value 個或更多項目。",
+            "file": ":attribute 欄位必須大於或等於 :value KB。",
+            "string": ":attribute 欄位必須多於或等於 :value 個字元。",
+            "numeric": ":attribute 欄位必須大於或等於 :value。"
+        },
+        "decimal": ":attribute 欄位必須有 :decimal 位小數。",
+        "in_array": ":attribute 欄位必須存在於 :other 中。",
+        "ends_with": ":attribute 欄位必須以以下其中一項結尾：:values。",
+        "in_array_keys": ":attribute 欄位至少必須包含以下其中一個索引鍵：:values。",
+        "boolean": ":attribute 欄位必須為 true 或 false。",
+        "missing_if": ":other 為 :value 時，:attribute 欄位必須不存在。",
+        "missing": ":attribute 欄位必須不存在。",
+        "lowercase": ":attribute 欄位必須為小寫。",
+        "encoding": ":attribute 欄位必須以 :encoding 編碼。",
+        "declined_if": ":other 為 :value 時，:attribute 欄位必須被拒絕。",
+        "declined": ":attribute 欄位必須被拒絕。",
+        "digits_between": ":attribute 欄位必須介於 :min 和 :max 位數之間。",
+        "active_url": ":attribute 欄位必須是有效的 URL。",
+        "mac_address": ":attribute 欄位必須是有效的 MAC 位址。",
+        "json": ":attribute 欄位必須是有效的 JSON 字串。",
+        "ipv6": ":attribute 欄位必須是有效的 IPv6 位址。",
+        "ipv4": ":attribute 欄位必須是有效的 IPv4 位址。",
+        "ip": ":attribute 欄位必須是有效的 IP 位址。",
+        "hex_color": ":attribute 欄位必須是有效的十六進位色彩。",
+        "email": ":attribute 欄位必須是有效的電子郵件地址。",
+        "date": ":attribute 欄位必須是有效的日期。",
+        "base64": ":attribute 欄位必須是有效的 Base64 字串。",
+        "integer": ":attribute 欄位必須是整數。",
+        "image": ":attribute 欄位必須是圖片。",
+        "array": ":attribute 欄位必須是陣列。",
+        "list": ":attribute 欄位必須是清單。",
+        "mimes": ":attribute 欄位必須是以下類型的檔案：:values。",
+        "mimetypes": ":attribute 欄位必須是以下類型的檔案：:values。",
+        "file": ":attribute 欄位必須是檔案。",
+        "date_equals": ":attribute 欄位必須是等於 :date 的日期。",
+        "before_or_equal": ":attribute 欄位必須是早於或等於 :date 的日期。",
+        "before": ":attribute 欄位必須是早於 :date 的日期。",
+        "after_or_equal": ":attribute 欄位必須是晚於或等於 :date 的日期。",
+        "after": ":attribute 欄位必須是晚於 :date 的日期。",
+        "accepted_if": ":other 為 :value 時，:attribute 欄位必須被接受。",
+        "accepted": ":attribute 欄位必須被接受。",
+        "digits": ":attribute 欄位必須是 :digits 位數。",
+        "contains": ":attribute 欄位缺少必要的值。",
+        "any_of": ":attribute 欄位無效。",
+        "dimensions": ":attribute 欄位的圖片尺寸無效。",
+        "distinct": ":attribute 欄位包含重複的值。",
+        "can": ":attribute 欄位包含未獲授權的值。",
+        "confirmed": ":attribute 欄位的確認值不相符。",
+        "different": ":attribute 欄位和 :other 必須不同。",
+        "custom": {
+            "attribute-name": {
+                "rule-name": "自訂訊息"
+            }
+        },
+        "not_in": "選取的 :attribute 無效。",
+        "password": {
+            "uncompromised": "提供的 :attribute 已出現在資料外洩事件中。請選擇其他的 :attribute。",
+            "mixed": ":attribute 欄位必須至少包含一個大寫字母和一個小寫字母。",
+            "symbols": ":attribute 欄位必須至少包含一個符號。",
+            "numbers": ":attribute 欄位必須至少包含一個數字。",
+            "letters": ":attribute 欄位必須至少包含一個字母。"
+        },
+        "unique": ":attribute 已被使用。",
+        "prohibits": ":attribute 欄位禁止 :other 存在。",
+        "starts_with": ":attribute 欄位必須以以下其中之一開頭：:values。",
+        "same": ":attribute 欄位必須與 :other 相符。",
+        "required_array_keys": ":attribute 欄位必須包含以下項目的資料：:values。",
+        "size": {
+            "array": ":attribute 欄位必須包含 :size 個項目。",
+            "file": ":attribute 欄位必須為 :size KB。",
+            "string": ":attribute 欄位必須為 :size 個字元。",
+            "numeric": ":attribute 欄位必須為 :size。"
+        },
+        "uppercase": ":attribute 欄位必須為大寫。",
+        "present_with": ":values 存在時，:attribute 欄位必須存在。",
+        "present_with_all": ":values 存在時，:attribute 欄位必須存在。",
+        "present_if": ":other 為 :value 時，:attribute 欄位必須存在。",
+        "present_unless": "除非 :other 為 :value，否則 :attribute 欄位必須存在。",
+        "present": ":attribute 欄位必須存在。",
+        "missing_with": ":values 存在時，:attribute 欄位不得存在。",
+        "missing_with_all": ":values 存在時，:attribute 欄位不得存在。",
+        "missing_unless": "除非 :other 為 :value，否則 :attribute 欄位不得存在。",
+        "uuid": ":attribute 欄位必須是有效的 UUID。",
+        "url": ":attribute 欄位必須是有效的 URL。",
+        "ulid": ":attribute 欄位必須是有效的 ULID。",
+        "timezone": ":attribute 欄位必須是有效的時區。",
+        "string": ":attribute 欄位必須是字串。",
+        "numeric": ":attribute 欄位必須是數字。",
+        "multiple_of": ":attribute 欄位必須是 :value 的倍數。",
+        "required_without_all": ":values 中沒有任何項目存在時，:attribute 欄位為必填。",
+        "required_with": ":values 存在時，:attribute 欄位為必填。",
+        "required_without": ":values 不存在時，:attribute 欄位為必填。",
+        "required_with_all": ":values 存在時，:attribute 欄位為必填。",
+        "required_if_declined": ":other 被拒絕時，:attribute 欄位為必填。",
+        "required_if_accepted": ":other 被接受時，:attribute 欄位為必填。",
+        "required_if": ":other 為 :value 時，:attribute 欄位為必填。",
+        "required_unless": "除非 :other 是 :values 之一，否則 :attribute 欄位為必填。",
+        "required": ":attribute 欄位為必填。",
+        "prohibited_if_declined": ":other 被拒絕時，:attribute 欄位禁止使用。",
+        "prohibited_if_accepted": ":other 被接受時，:attribute 欄位禁止使用。",
+        "prohibited_if": ":other 為 :value 時，:attribute 欄位禁止使用。",
+        "prohibited_unless": "除非 :other 是 :values 之一，否則 :attribute 欄位禁止使用。",
+        "prohibited": ":attribute 欄位禁止使用。",
+        "not_regex": ":attribute 欄位格式無效。",
+        "regex": ":attribute 欄位格式無效。",
+        "uploaded": ":attribute 上傳失敗。"
+    },
+    "view": {
+        "components": {
+            "name": "名稱",
+            "username": "使用者名稱",
+            "email": "電子信箱",
+            "password": "密碼",
+            "login": {
+                "button": "登入"
+            },
+            "register": {
+                "button": "註冊"
+            },
+            "password_confirmation": "確認密碼",
+            "remember": "記住登入",
+            "avatar": "頭像",
+            "avatar_upload": "上傳新頭像",
+            "avatar_remove": "移除頭像",
+            "password_show": "顯示密碼",
+            "password_hide": "隱藏密碼",
+            "phone": "電話",
+            "address": "地址",
+            "city": "城市",
+            "state": "區鎮",
+            "country": "國家",
+            "zip_code": "郵遞區號"
+        },
+        "notify": {
+            "register_confirm": "將以 :email 建立帳號，確認無誤嗎？",
+            "form_errors": "表單有問題",
+            "actions": {
+                "confirm": "確認",
+                "cancel": "取消",
+                "rollback": "復原",
+                "abort": "中止",
+                "dismiss": "關閉",
+                "custom": "執行",
+                "confirm_again": "再按一次確認"
+            }
+        },
+        "menu": {
+            "main": "主選單",
+            "language": "語言"
+        },
+        "locales": {
+            "en": "英文",
+            "zh_TW": "繁體中文",
+            "zh-HK": "香港繁體"
+        },
+        "validation": {
+            "account": "請輸入使用者名稱或電子信箱",
+            "password": "請輸入密碼",
+            "password_confirmation": "請再次輸入密碼",
+            "throttle": "嘗試次數過多，請在 :seconds 秒後再試。",
+            "throttled": "嘗試次數過多，請稍後再試。"
+        },
+        "english": "英文",
+        "Traditional Chinese": "繁體中文",
+        "customer": {
+            "submit": "建立客戶"
+        },
+        "modal": {
+            "close": "關閉視窗"
+        }
+    },
+    "warehouse": {
+        "index": "倉儲生產",
+        "inventory": "即時庫存",
+        "movements": "庫存異動帳",
+        "catalog": "主檔與 BOM",
+        "material-requests": {
+            "index": "物料申請",
+            "create": "新增物料申請"
+        },
+        "production-orders": {
+            "index": "生產製令",
+            "create": "建立製令",
+            "show": "檢視製令"
+        }
+    },
+    "*": {
+        "customer.create": "建立客戶",
+        "customer.index": "客戶",
+        "file.create": "建立檔案",
+        "file.index": "檔案",
+        "No data": "無資料"
+    }
+}

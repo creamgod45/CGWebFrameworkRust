@@ -1,0 +1,37 @@
+{#-
+    客戶列表的 body 內容（PHP partials/customer/list.blade.php）。兩個入口共用：
+      1. pages/customer/index        —— 正常導頁
+      2. render fragment mode=list   —— render 的 page 模式（standalone，自帶選單）
+-#}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+
+{#- linker：伺服器端實例（正在編輯誰、目前關鍵字）；renderObject：客戶端狀態命名空間，要包住整頁 #}
+<div class="customer-page"
+     {{ linker_attrs }}
+     {{ cg_render_object("customerList", ["render", "state:read", "state:write"]) }}>
+
+    <div id="customer-form-host" data-render-name="customer">
+        {% include "partials/customer/form.html" %}
+    </div>
+
+    <section class="customer-filters">
+        <label>
+            {{ __('customer.search') }}
+            <input type="search"
+                   data-state-bind="keyword"
+                   data-linker-call="search"
+                   data-linker-on="input"
+                   data-linker-debounce="400"
+                   data-linker-args="keyword"
+                   placeholder="{{ __('customer.search_hint') }}">
+        </label>
+
+        <p class="customer-filter-hint" data-state-show="hasKeyword">
+            {{ __('customer.search_result', count='') }}<span data-state-text="matchCount">0</span>
+        </p>
+    </section>
+
+    <div id="customer-list-results">
+        {% include "partials/customer/results.html" %}
+    </div>
+</div>

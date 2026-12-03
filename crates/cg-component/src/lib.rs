@@ -25,8 +25,10 @@ mod attributes;
 mod badge;
 mod button;
 mod card;
+pub mod chart;
 mod children;
 mod choice;
+mod content;
 mod field;
 mod field_set;
 mod html;
@@ -36,11 +38,16 @@ mod link;
 mod modal;
 mod node;
 mod options;
+mod pagination;
+pub mod php;
 mod progress_bar;
+pub mod query;
 pub mod runtime;
 pub mod safe_url;
 mod select;
 mod stack;
+mod structure;
+pub mod table;
 mod text_input;
 
 use laravel::view::Html;
@@ -51,8 +58,13 @@ pub use attributes::{AttributeValue, Attributes};
 pub use badge::Badge;
 pub use button::{Button, ButtonValue};
 pub use card::{Card, CardLinker};
+pub use chart::{Chart, ChartSeries, GanttTask};
 pub use children::Children;
 pub use choice::{Checkbox, Toggle};
+pub use content::{
+    Accordion, AccordionItem, BreadcrumbItem, Breadcrumbs, Footer, Header, Heading, Hero, Image, Navigation,
+    NavigationItem, Quote,
+};
 pub use field::Label;
 pub use field_set::FieldSet;
 pub use html::{Content, escape};
@@ -62,12 +74,15 @@ pub use link::Link;
 pub use modal::Modal;
 pub use node::{LinkerCall, NodeParts};
 pub use options::{
-    Align, ButtonType, CardColor, Color, Direction, FeedbackType, Gap, IconPosition, IconSize, InputType, Justify,
-    LinkTarget, ModalVariant, ProgressColor, Size, ToggleColor, Variant,
+    Align, Breakpoint, ButtonType, CardColor, CellAlign, CellInputType, Color, Direction, FeedbackType, FiltersLayout,
+    Gap, IconPosition, IconSize, ImageSize, InputType, Justify, LinkTarget, MaxHeight, ModalVariant, PaginationMode,
+    ProgressColor, Size, ToggleColor, Variant,
 };
+pub use pagination::{Pagination, Paginator};
 pub use progress_bar::ProgressBar;
 pub use select::{SegmentedControl, Select};
 pub use stack::Stack;
+pub use structure::{Cluster, Page, Schema};
 pub use text_input::{TextArea, TextInput};
 
 /// A component that writes its own markup.

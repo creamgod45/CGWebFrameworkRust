@@ -1,0 +1,24 @@
+{#- 附件清單（PHP partials/issue/attachments.blade.php）：預覽依 mime 前綴決定，檔名一律逃逸 -#}
+{% if files %}
+    <ul class="issue-attachments">
+        {% for file in files %}
+            <li class="issue-attachment">
+                {% if file.url and file.kind == "image" %}
+                    <a href="{{ file.url }}" target="_blank" rel="noopener"><img src="{{ file.url }}" alt="{{ file.original_name }}" loading="lazy"></a>
+                {% elif file.url and file.kind == "video" %}
+                    <video src="{{ file.url }}" controls preload="metadata"></video>
+                {% elif file.url and file.kind == "audio" %}
+                    <audio src="{{ file.url }}" controls preload="metadata"></audio>
+                {% endif %}
+                <span class="issue-attachment-meta">
+                    {% if file.url %}
+                        <a href="{{ file.url }}" target="_blank" rel="noopener" download="{{ file.original_name }}">{{ file.original_name }}</a>
+                    {% else %}
+                        {{ file.original_name }}
+                    {% endif %}
+                    <small>{{ file.human_size }}｜{{ file.mime_type }}</small>
+                </span>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
