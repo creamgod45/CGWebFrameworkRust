@@ -1,0 +1,31 @@
+{#-
+    工單明細（PHP partials/ticket/detail.blade.php）：右側抽屜的 body 與明細頁共用，
+    所以這裡不掛 linker 也不掛 renderObject —— 兩個呼叫端各自已經有邊界了。
+-#}
+<article class="ticket-detail">
+    <header class="ticket-detail-head">
+        <p class="ticket-card-head">
+            <span class="issue-code">{{ ticket.code }}</span>
+            <span class="issue-chip is-{{ ticket.status }}">{{ ticket.status_label }}</span>
+            <span class="issue-chip">{{ ticket.product_label }}</span>
+            <span class="issue-chip">{{ ticket.category_label }}</span>
+        </p>
+        <h2 class="ticket-detail-title">{{ ticket.title }}</h2>
+    </header>
+
+    <dl class="ticket-detail-fields">
+        <div class="ticket-detail-row"><dt>{{ __('ticket.field.reporter') }}</dt><dd>{{ ticket.reporter or '—' }}</dd></div>
+        <div class="ticket-detail-row"><dt>{{ __('ticket.field.assignee') }}</dt><dd>{{ ticket.assignee or __('ticket.unassigned') }}</dd></div>
+        <div class="ticket-detail-row"><dt>{{ __('ticket.field.enable') }}</dt><dd>{{ __('ticket.yes') if ticket.enable else __('ticket.no') }}</dd></div>
+        <div class="ticket-detail-row"><dt>{{ __('ticket.field.updated_at') }}</dt><dd>{{ ticket.updated_at }}</dd></div>
+    </dl>
+
+    <div class="ticket-detail-body">{{ ticket.description or '' }}</div>
+
+    {% if standalone %}
+        <div class="ticket-detail-actions">
+            <a class="form-input-button fit" href="/ticket/index"
+               data-cg-event="renderBlade" data-render-name="ticket" data-render-method="page" data-param-mode="list">{{ __('ticket.back') }}</a>
+        </div>
+    {% endif %}
+</article>

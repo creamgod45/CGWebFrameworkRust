@@ -94,6 +94,11 @@ impl Attributes {
         }
     }
 
+    /// Drops an attribute (PHP `attributesHtml`'s `$except`).
+    pub fn remove(&mut self, name: &str) {
+        self.entries.retain(|(existing, _)| existing != name);
+    }
+
     #[must_use]
     pub fn get(&self, name: &str) -> Option<&AttributeValue> {
         self.entries

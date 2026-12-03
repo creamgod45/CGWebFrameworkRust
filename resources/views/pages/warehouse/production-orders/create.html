@@ -1,0 +1,15 @@
+{% extends "layouts/base-ui.html" %}
+{% import "pages/warehouse/_macros.html" as w %}
+{% block body %}
+<div class="min-h-screen bg-slate-50 text-slate-900">{{ w.nav(page.section) }}<main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">{{ w.messages(page.success, errors) }}
+<a href="/warehouse/production-orders" class="text-sm font-bold text-indigo-600">← 返回製令列表</a><h1 class="mb-6 mt-2 text-3xl font-black">建立生產製令</h1>
+<form method="post" action="/warehouse/production-orders" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">{{ csrf_field() }}<div class="grid gap-4 sm:grid-cols-2">
+<label class="text-sm font-semibold sm:col-span-2">成品（僅顯示已有 BOM 的品項）<select name="product_id" required class="mt-1 w-full rounded-xl border-slate-300"><option value="">請選擇</option>{% for p in products %}<option value="{{ p.id }}"{% if old('product_id') == p.id | string %} selected{% endif %}>{{ p.sku }} · {{ p.name }}</option>{% endfor %}</select></label>
+<label class="text-sm font-semibold">生產／投料倉庫<select name="warehouse_id" required class="mt-1 w-full rounded-xl border-slate-300"><option value="">請選擇</option>{% for wh in warehouses %}<option value="{{ wh.id }}"{% if old('warehouse_id') == wh.id | string %} selected{% endif %}>{{ wh.code }} · {{ wh.name }}</option>{% endfor %}</select></label>
+<label class="text-sm font-semibold">計畫數量<input type="number" name="planned_quantity" value="{{ old('planned_quantity', '') }}" required min="1" class="mt-1 w-full rounded-xl border-slate-300"></label>
+<label class="text-sm font-semibold">計畫開工日<input type="date" name="planned_start_date" value="{{ old('planned_start_date', today) }}" required class="mt-1 w-full rounded-xl border-slate-300"></label>
+<label class="text-sm font-semibold">交期<input type="date" name="due_date" value="{{ old('due_date', default_due) }}" required class="mt-1 w-full rounded-xl border-slate-300"></label>
+<label class="text-sm font-semibold sm:col-span-2">備註<textarea name="notes" rows="3" maxlength="2000" class="mt-1 w-full rounded-xl border-slate-300">{{ old('notes', '') }}</textarea></label></div>
+<div class="mt-6 text-right"><button class="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white">建立製令草稿</button></div></form>
+</main></div>
+{% endblock %}

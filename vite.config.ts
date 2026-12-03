@@ -7,7 +7,14 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**', 'resources/js/cg/**'],
+        ignorePatterns: [
+            'public/**',
+            'bootstrap/ssr/**',
+            'storage/**',
+            'target/**',
+            'resources/js/cg/**',
+            'resources/js/php-app/**',
+        ],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
     fmt: {
@@ -20,6 +27,8 @@ export default defineConfig({
             'resources/views/**',
             'resources/css/cg-component.css',
             'resources/js/cg/**',
+            'resources/js/php-app/**',
+            'resources/css/php-app.css',
             'resources/js/cg-lang.json',
             'crates/*/tests/fixtures/**',
         ],

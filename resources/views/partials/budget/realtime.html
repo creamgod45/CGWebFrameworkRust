@@ -1,0 +1,17 @@
+{#-
+    預算概況（PHP partials/budget/dashboard/realtime.blade.php）：近兩年的模擬資料，固定種子，
+    重新整理數字不會跳動。圖表由 cg_component::Chart 產生（PHP Chart::make('budget-realtime')），
+    由前端 chart 驅動（amCharts）畫出來。
+-#}
+<div class="budget-realtime grid gap-4">
+    <dl class="grid grid-cols-2 gap-3 md:grid-cols-5">
+        {% for kpi in budget.kpis %}
+            <div class="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+                <dt class="text-xs text-slate-500">{{ kpi.label }}</dt>
+                <dd class="mt-1 text-lg font-semibold tabular-nums">{{ kpi.value }}</dd>
+            </div>
+        {% endfor %}
+    </dl>
+
+    {{ budget.chart | safe }}
+</div>

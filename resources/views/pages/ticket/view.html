@@ -1,0 +1,8 @@
+{% extends "layouts/base-ui.html" %}
+{% block body %}
+<div class="ticket-page"
+     {{ linker_attrs }}
+     {{ cg_render_object("ticketDetail", ["render", "state:read", "state:write"]) }}>
+    {% include "partials/ticket/detail.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "layouts/base-ui.html" %}
+{% block body %}
+    <div class="note-page" {{ cg_render_object("noteDetail", ["render", "state:read", "state:write"]) }}>
+        {% include "partials/note/detail.html" %}
+    </div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{#-
+    問題單列表的外殼（PHP partials/issue/list.blade.php）：正常導頁與 render 的 page 模式共用。
+    linker：伺服器端實例（正在編輯哪一張、篩選條件）；renderObject：客戶端狀態，要包住整頁。
+-#}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+
+<div class="issue-page"
+     {{ linker_attrs }}
+     {{ cg_render_object("issueList", ["render", "state:read", "state:write"]) }}
+     data-state-init='{{ list.state_init | tojson }}'>
+
+    <h1 class="issue-title">{{ __('issue.index') }}</h1>
+
+    <div id="issue-form-host" data-render-name="issue">
+        {% include "partials/issue/form.html" %}
+    </div>
+
+    {#-
+        篩選列不會被重畫，所以打字時焦點不會掉。包成 GET form 並給 name：linker 的
+        data-linker-args 依名稱取值時先找 element.form，否則會抓到上面新增表單的同名欄位
+        （product）。沒有 JS 時按 Enter 也會走 /issue/index?keyword=… 的一般導頁。
+    #}
+    <form class="issue-filters" method="GET" action="/issue/index" role="search">
+        <label>
+            {{ __('issue.filter.keyword') }}
+            <input type="search" name="keyword" data-state-bind="keyword"
+                   data-linker-call="filter" data-linker-on="input" data-linker-debounce="400"
+                   data-linker-args="keyword,status,product"
+                   placeholder="{{ __('issue.filter.keyword_hint') }}">
+        </label>
+        <label>
+            {{ __('issue.field.status') }}
+            <select name="status" data-state-bind="status" data-linker-call="filter" data-linker-args="keyword,status,product">
+                <option value="">{{ __('issue.filter.any') }}</option>
+                {% for option in list.statuses %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>
+            {{ __('issue.field.product') }}
+            <select name="product" data-state-bind="product" data-linker-call="filter" data-linker-args="keyword,status,product">
+                <option value="">{{ __('issue.filter.any') }}</option>
+                {% for option in list.products %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <p class="issue-filter-hint">{{ __('issue.filter.matched') }}<span data-state-text="matchCount">{{ list.total }}</span></p>
+    </form>
+
+    {#- 重畫的注入點。掛載點與注入點不能是同一個元素 #}
+    <div id="issue-list-results">
+        {% include "partials/issue/results.html" %}
+    </div>
+</div>

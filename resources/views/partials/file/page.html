@@ -1,0 +1,11 @@
+{#- 檔案明細的 body 內容（PHP partials/file/page.blade.php）；standalone 時自帶選單 -#}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+<div class="file-page">
+    {#- 明細在伺服器端就地渲染（PHP @renderInline），不多付一趟往返 #}
+    <div id="file-detail-host" class="file-detail-host">
+        {% include "partials/file/detail.html" %}
+    </div>
+    <noscript>
+        <p class="file-empty">{{ __('file.noscript') }} <a href="/file/index">{{ __('file.back') }}</a></p>
+    </noscript>
+</div>

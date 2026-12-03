@@ -1,6 +1,8 @@
 /* 伺服器端渲染頁面（resources/views）的樣式入口 */
 @import 'tailwindcss';
 @import './cg-component.css';
+/* PHP 端自己的頁面樣式（demo 頁沿用），由 scripts/sync-php-assets.py 同步 */
+@import './php-app.css';
 
 @source '../views';
 @source '../../src';

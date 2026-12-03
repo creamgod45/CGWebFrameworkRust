@@ -1,0 +1,19 @@
+{#- PHP resources/views/pages/register.blade.php：register 事件先在前端檢查、再以遠端 callout 二次確認 -#}
+{% extends "layouts/base-ui.html" %}
+{% import "components/forms.html" as forms %}
+{% block body %}
+    <form class="w-full bg-slate-100" method="POST" action="/register" data-register-action="/register">
+        {{ csrf_field() }}
+        {% include "partials/form-errors.html" %}
+        {#- 遠端渲染的 callout 會插進這裡 #}
+        <div id="register-callout"></div>
+        {{ forms.input_text("username", __('view.components.name'), value=old("username")) }}
+        {{ forms.input_text("email", __('view.components.email'), value=old("email")) }}
+        {{ forms.input_password("password", __('view.components.password'), maskable=true) }}
+        {{ forms.input_password("password_confirmation", __('view.components.password_confirmation'), maskable=true) }}
+        <div class="form-input-grid">
+            {{ forms.submit(__('view.components.register.button'), type="full", attrs={"data-cg-event": "register"}) }}
+            {{ forms.submit(__('view.components.login.button'), type="full-link", href="/login") }}
+        </div>
+    </form>
+{% endblock %}

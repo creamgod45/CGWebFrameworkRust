@@ -1,14 +1,24 @@
 mod app;
 pub mod cg;
 pub mod config;
-mod console;
+pub mod console;
+pub mod demo;
 pub mod events;
+pub mod filedrop;
 pub mod http;
+pub mod lang;
+pub mod linker;
 pub mod listeners;
+pub mod menu;
 pub mod models;
+pub mod modules;
+pub mod notify;
+pub mod policies;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
+pub mod storage;
+pub mod support;
 pub mod testing;
 
 pub use app::{configure, create};

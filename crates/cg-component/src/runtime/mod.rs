@@ -27,7 +27,7 @@ use crate::Attributes;
 /// Registers the render and Linker endpoints under the `APP_KEY`-derived prefix. `U` is the
 /// application's user model: Linker calls need a logged-in user.
 pub fn routes<U: Authenticatable>(route: &mut Router) {
-    route.post("/{prefix}/render", render::render);
+    route.post("/{prefix}/render", render::render::<U>);
     route
         .post("/{prefix}/render/token", render::token)
         .middleware(Throttle::per_minute(60));
@@ -67,6 +67,19 @@ pub enum Allow {
     Render,
     StateRead,
     StateWrite,
+}
+
+impl std::str::FromStr for Allow {
+    type Err = String;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value {
+            "render" => Ok(Self::Render),
+            "state:read" => Ok(Self::StateRead),
+            "state:write" => Ok(Self::StateWrite),
+            _ => Err(format!("renderObject 不認得的權限：{value}")),
+        }
+    }
 }
 
 impl Allow {
@@ -124,7 +137,8 @@ pub fn render_auto(name: &str, method: render::RenderMethod, params: &[(&str, &s
 fn set_params(attributes: &mut Attributes, params: &[(&str, &str)]) {
     for (name, value) in params {
         if !value.is_empty() {
-            attributes.set(&format!("data-param-{}", kebab(name)), *value);
+            // PHP `RenderAttributes::kebab`: `Str::kebab` keeps `_`, the attribute name doesn't.
+            attributes.set(&format!("data-param-{}", kebab(name).replace('_', "-")), *value);
         }
     }
 }

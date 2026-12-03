@@ -1,0 +1,13 @@
+{% extends "layouts/base-ui.html" %}
+{% import "pages/warehouse/_macros.html" as w %}
+{% block body %}
+<div class="min-h-screen bg-slate-50 text-slate-900">
+    {{ w.nav(page.section) }}
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" {{ linker_attrs }} {{ cg_render_object("warehouseMovements", ["render", "state:read", "state:write"]) }}>
+        {{ w.messages(page.success, errors) }}
+        <div class="mb-6"><h1 class="text-3xl font-black">庫存異動帳</h1><p class="mt-1 text-slate-500">每筆數量變化都保留操作人、批號、來源單據與批次結餘。</p></div>
+        <div id="warehouse-movements" aria-busy="true" {{ auto_attrs }}>{{ w.skeleton("table", columns=7) }}</div>
+        {{ w.noscript() }}
+    </main>
+</div>
+{% endblock %}

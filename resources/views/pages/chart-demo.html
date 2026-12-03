@@ -1,0 +1,44 @@
+{#- PHP resources/views/test/chart.blade.php：Chart 元件示範（amCharts 5／Chart.js） -#}
+{% extends "layouts/base-ui.html" %}
+
+{% block title %}Chart demo{% endblock %}
+
+{% block body %}
+<div class="bg-slate-100 p-4 md:p-8 dark:bg-slate-950">
+<main class="mx-auto max-w-6xl space-y-6">
+    <h1 class="text-2xl font-semibold">Chart 元件示範（amCharts 5）</h1>
+
+    {#- Y1／Y2、標籤避讓、多點游標、範圍/粒度、匯出、縮放同步 #}
+    {{ sales }}
+
+    {#- 同一個 sync group：縮放會同步 #}
+    {{ margin }}
+
+    <div class="grid gap-6 md:grid-cols-2">
+        {{ share }}
+        {{ bars }}
+    </div>
+
+    {{ plan }}
+
+    {#- 原生 amCharts JSON config：不用重新學習 #}
+    {{ native }}
+
+    {#- 沒資料：預設顯示「無資料」，也可自訂文字 #}
+    <div class="grid gap-6 md:grid-cols-2">
+        {{ empty_default }}
+        {{ empty_cursor_on }}
+        {{ empty_custom }}
+    </div>
+
+    {#- 參考線／區間／時間標記：不用寫 amCharts JSON #}
+    {{ marks }}
+
+    {#- 換驅動：同一份規格用 Chart.js 畫；驅動沒有的能力（Y2、同步、匯出 pdf）會降級而不是壞掉 #}
+    <div class="grid gap-6 md:grid-cols-2">
+        {{ driver_chartjs }}
+        {{ driver_chartjs_degrade }}
+    </div>
+</main>
+</div>
+{% endblock %}

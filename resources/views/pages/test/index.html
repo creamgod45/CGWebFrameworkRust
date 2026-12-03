@@ -1,0 +1,36 @@
+{#- PHP resources/views/pages/test/index.blade.php：Linker 測試頁 -#}
+{% extends "layouts/base-ui.html" %}
+{% import "components/forms.html" as forms %}
+
+{% block body %}
+    <div class="container max-w-[90vw] mx-auto p-4"
+            {{ linker_attrs }}
+            {{ cg_render_object("test", ["render", "state:read", "state:write"]) }}>
+        <div class="mb-6 flex flex-wrap gap-3">
+            <a href="/test/stateless-transfer"
+               class="inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+                開啟 Stateless 跨倉調貨 Demo
+            </a>
+        </div>
+        {{ forms.input_text("keyword", "名稱") }}
+        {{ forms.submit("linker test111", extra=cg_linker_bind([{"on": "click", "call": "example", "debounce": 300, "args": "keyword"}])) }}
+        <div>result: <p data-state-text="keyword"></p></div>
+        <hr>
+        {{ forms.input_number("number", "結果", attrs={
+            "step": "1", "min": "0",
+            "data-linker-call": "pow",
+            "data-linker-on": "blur",
+            "data-linker-debounce": "400",
+            "data-linker-args": "number",
+        }) }}
+        <p data-state-text="output"></p>
+        <hr>
+        {{ forms.submit("載入 Form", attrs={
+            "data-linker-call": "loadTestSpec1",
+            "data-linker-on": "click",
+            "data-linker-debounce": "400",
+            "data-linker-args": "keyword",
+        }) }}
+        <div id="load-form"></div>
+    </div>
+{% endblock %}

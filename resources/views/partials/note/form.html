@@ -1,0 +1,68 @@
+{#-
+    新增 / 編輯表單（PHP partials/note/form.blade.php）。自己的 render 物件，名稱帶上筆記 id：
+    換到另一篇時命名空間跟著換，上一篇的草稿不會流到這一篇。
+-#}
+{% set editing = note is defined and note %}
+<form class="note-form" method="post" action="{{ '/note/update/' ~ note.id if editing else '/note/create' }}"
+      {{ cg_render_object("noteForm:" ~ (note.id if editing else "new"), ["render", "state:read", "state:write"]) }}>
+    {{ csrf_field() }}
+
+    <h2 class="note-form-title">{{ __('note.mode.edit', title=note.title) if editing else __('note.mode.create') }}</h2>
+
+    <label class="note-field">
+        {{ __('note.field.title') }}
+        <input type="text" name="title" maxlength="128" required data-state-bind="title"
+               value="{{ old('title', note.title if editing else '') }}">
+        {% if error('title') %}<span class="form-input-error">{{ error('title') }}</span>{% endif %}
+    </label>
+
+    <label class="note-field">
+        {{ __('note.field.notebook') }}
+        <select name="notebook_id" data-state-bind="notebookId">
+            <option value="">{{ __('note.field.no_notebook') }}</option>
+            {% set current = old('notebook_id', note.notebook_id if editing else none) %}
+            {% for notebook in notebooks %}
+                <option value="{{ notebook.id }}"{% if current is not none and current | string == notebook.id | string %} selected{% endif %}>{{ notebook.name }}</option>
+            {% endfor %}
+        </select>
+        {% if error('notebook_id') %}<span class="form-input-error">{{ error('notebook_id') }}</span>{% endif %}
+    </label>
+
+    <label class="note-field">
+        {{ __('note.field.body') }}
+        <textarea name="body" rows="6" maxlength="16000" data-state-bind="body"
+                  data-cg-event="noteCount" data-cg-on="input">{{ old('body', note.body if editing else '') }}</textarea>
+        {% if error('body') %}<span class="form-input-error">{{ error('body') }}</span>{% endif %}
+    </label>
+
+    <label class="note-field">
+        {{ __('note.field.tags') }}
+        <input type="text" name="tags" data-state-bind="tags" placeholder="{{ __('note.field.tags_hint') }}"
+               value="{{ old('tags', note.tags | join(', ') if editing else '') }}">
+        {% if error('tags') %}<span class="form-input-error">{{ error('tags') }}</span>{% endif %}
+    </label>
+
+    <label class="note-field is-inline">
+        <input type="checkbox" name="pinned" value="1" data-state-bind="pinned"{% if old('pinned', note.pinned if editing else false) %} checked{% endif %}>
+        {{ __('note.field.pinned') }}
+    </label>
+
+    <p class="note-form-count">{{ __('note.count_prefix') }}<span data-state-text="bodyCount">0</span>{{ __('note.count_suffix') }}</p>
+
+    <div class="note-form-actions">
+        <button type="submit" class="form-input-button fit">{{ __('note.save') }}</button>
+        {% if editing %}
+            <button type="button" class="form-input-button fit" data-cg-event="noteReset">{{ __('note.cancel') }}</button>
+        {% endif %}
+    </div>
+</form>
+
+<script>
+    (function () {
+        // 字數統計要在片段插入後先算一次；真正的同步靠 noteCount 事件
+        var root = window.cgRenderRoot || document;
+        var area = root.querySelector('.note-form textarea[name="body"]');
+        var out = root.querySelector('.note-form-count [data-state-text="bodyCount"]');
+        if (area && out) { out.textContent = String(area.value.length); }
+    })();
+</script>

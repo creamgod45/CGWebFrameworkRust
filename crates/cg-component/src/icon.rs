@@ -3,8 +3,8 @@ use std::fmt::Write;
 use std::sync::{OnceLock, RwLock};
 
 use crate::Component;
-use crate::attributes::Attributes;
 use crate::html::escape;
+use crate::node::{NodeParts, node_builders};
 use crate::options::IconSize;
 
 /// An SVG icon from the registry, rendering like `Icon/IconView.blade.php`.
@@ -13,8 +13,10 @@ pub struct Icon {
     name: String,
     size: IconSize,
     label: Option<String>,
-    attributes: Attributes,
+    node: NodeParts,
 }
+
+node_builders!(Icon, node);
 
 impl Icon {
     /// # Panics
@@ -32,7 +34,7 @@ impl Icon {
             name,
             size: IconSize::Md,
             label: None,
-            attributes: Attributes::default(),
+            node: NodeParts::default(),
         }
     }
 
@@ -49,25 +51,6 @@ impl Icon {
         self
     }
 
-    /// Merges a set of extra attributes, as PHP's `attributes([...])`.
-    #[must_use]
-    pub fn attributes(mut self, attributes: Attributes) -> Self {
-        self.attributes.merge(attributes);
-        self
-    }
-
-    #[must_use]
-    pub fn attribute(mut self, name: &str, value: impl Into<crate::AttributeValue>) -> Self {
-        self.attributes.set(name, value);
-        self
-    }
-
-    #[must_use]
-    pub fn class(mut self, classes: &str) -> Self {
-        self.attributes.add_classes(classes.split_whitespace());
-        self
-    }
-
     #[must_use]
     pub fn name(&self) -> &str {
         &self.name
@@ -75,7 +58,11 @@ impl Icon {
 }
 
 impl Component for Icon {
-    fn write_html(&self, html: &mut String) {
+    fn is_visible(&self) -> bool {
+        self.node.visible
+    }
+
+    fn write_markup(&self, html: &mut String) {
         let definition = IconDefinition::find(&self.name).expect("icon was checked when it was created");
         let size_class = format!("cg-icon--{}", self.size);
 
@@ -83,7 +70,7 @@ impl Component for Icon {
             html,
             "<svg{} data-component=\"icon\" data-icon=\"{}\" viewBox=\"{}\" fill=\"none\" stroke=\"currentColor\" \
              stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\"",
-            self.attributes.render(&["cg-icon", &size_class]),
+            self.node.render(&["cg-icon", &size_class]),
             escape(&self.name),
             escape(&definition.view_box),
         );

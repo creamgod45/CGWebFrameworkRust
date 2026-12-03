@@ -1,0 +1,41 @@
+{#- PHP resources/views/layouts/base-ui-layout.blade.php -#}
+<!DOCTYPE html>
+<html lang="{{ locale | replace('_', '-') }}"{{ cg_html_attrs() }}>
+<head>
+    <meta charset="utf-8" />
+    <meta name="application-name" content="{{ app_name }}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {#- 前端錯誤回報的詳細程度對齊後端 APP_DEBUG #}
+    <meta name="app-debug" content="{{ '1' if app_debug else '0' }}" />
+
+    {#- csrf-token、render-token 與網站專屬端點 meta（cg_component::runtime::share_head） #}
+    {{ cg_head() }}
+
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+    <style>[x-cloak] { display: none !important; }</style>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600">
+
+    {{ vite("resources/css/site.css") }}
+</head>
+
+<body class="antialiased">
+
+{% if not hide_menu %}
+    {% include "partials/menu-bar.html" %}
+{% endif %}
+
+{% block body %}{% endblock %}
+
+{#-
+    JS 端用 window.__() 取用的語言群組都要列在這裡（PHP partials.translations）。
+    漏掉的話 __('file.delete') 會原樣回傳 key。
+#}
+{% include "partials/translations.html" %}
+{% include "partials/notifications.html" %}
+{% include "partials/offline-banner.html" %}
+
+{{ vite("resources/js/site.js") }}
+</body>
+</html>

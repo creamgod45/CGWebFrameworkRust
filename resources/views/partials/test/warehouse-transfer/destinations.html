@@ -1,0 +1,13 @@
+<label class="grid gap-1.5 text-sm font-medium">
+    目的倉庫
+    <select name="destination_warehouse_id"
+            data-state-bind="destinationWarehouseId"
+            data-linker-call="quote"
+            data-linker-args="source_warehouse_id,destination_warehouse_id,warehouse_stock_id,quantity,shipping_method"
+            {% if not destination_warehouses %}disabled{% endif %}>
+        <option value="">{{ '請選擇目的倉' if destination_warehouses else '請先選擇來源倉' }}</option>
+        {% for warehouse in destination_warehouses %}
+            <option value="{{ warehouse.id }}">{{ warehouse.code }} · {{ warehouse.name }}</option>
+        {% endfor %}
+    </select>
+</label>

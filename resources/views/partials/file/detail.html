@@ -1,0 +1,57 @@
+{#- 檔案明細（PHP partials/file/detail.blade.php）：獨立頁面與 render 的 mode=detail 共用 -#}
+{% set file = detail.file %}
+<article class="file-detail">
+    <header class="file-detail-head">
+        <div class="file-card-icon" data-type="{{ file.type }}">
+            {% if file.type == "image" and not detail.missing %}
+                <img src="{{ file.url }}" alt="{{ file.original_name }}">
+            {% else %}
+                <span>{{ file.extension_upper }}</span>
+            {% endif %}
+        </div>
+        <div class="file-detail-heading">
+            <h1 class="file-detail-name">{{ file.original_name }}</h1>
+            <p class="file-detail-sub">{{ __('file.uploaded_at', date=file.created_at or '') }}</p>
+        </div>
+    </header>
+
+    {#- 資料列在但磁碟上檔案不見了，要明講而不是給一個壞掉的連結 #}
+    {% if detail.missing %}
+        {% with payload = detail.missing_notice %}{% include "partials/notify/notification.html" %}{% endwith %}
+    {% else %}
+        {#- 預覽：圖片 / 影片 / 音訊各自用原生元素，其餘只給下載 #}
+        <div class="file-detail-preview">
+            {% if file.type == "image" %}
+                <img src="{{ file.url }}" alt="{{ file.original_name }}">
+            {% elif file.type == "video" %}
+                <video src="{{ file.url }}" controls preload="metadata"></video>
+            {% elif file.type == "audio" %}
+                <audio src="{{ file.url }}" controls preload="metadata"></audio>
+            {% else %}
+                <p class="file-detail-nopreview">{{ __('file.no_preview') }}</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <dl class="file-detail-fields">
+        {% for key, value in [["name", file.original_name], ["stored", file.filename], ["type", file.type], ["mime", file.mime_type], ["size", file.human_size], ["disk", file.disk]] %}
+            <div class="file-detail-row">
+                <dt>{{ __('file.fields.' ~ key) }}</dt>
+                <dd>{{ value if value else '—' }}</dd>
+            </div>
+        {% endfor %}
+    </dl>
+
+    <footer class="file-detail-actions">
+        <a class="form-input-button fit" href="/file/index" data-cg-event="fileIndex" data-render-name="file">{{ __('file.back') }}</a>
+
+        {% if not detail.missing %}
+            {#- download 屬性讓瀏覽器用顯示名稱存檔，而不是磁碟上的亂碼檔名 #}
+            <a class="form-input-button fit" href="{{ file.url }}" download="{{ file.original_name }}">{{ __('file.download') }}</a>
+        {% endif %}
+
+        <button type="button" class="form-input-button fit"
+                data-cg-event="fileDelete" data-name="{{ file.original_name }}"
+                data-notify-target=".file-detail-actions" data-url="/file/delete/{{ file.id }}">{{ __('file.delete') }}</button>
+    </footer>
+</article>

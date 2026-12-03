@@ -1,6 +1,6 @@
 use cg_component::runtime::render::RenderMethod;
 use cg_component::runtime::{self, Allow, linker};
-use cg_component::{Button, ButtonType, Color, Component, Variant};
+use cg_component::{Badge, Button, ButtonType, Card, CardLinker, Color, Component, Variant};
 use laravel::auth::Auth;
 use laravel::model::create;
 use laravel::prelude::*;
@@ -43,6 +43,7 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<View> {
             linker::mount::<Counter, User>(&user, json!({ "start": 0 }).as_object().cloned().unwrap_or_default())
                 .await?;
         let greeter = linker::mount::<Greeter, User>(&user, linker::Args::new()).await?;
+        let card = CardLinker::mount(&user, false).await?;
         let objects =
             |name| runtime::render_object(name, &[Allow::Render, Allow::StateRead, Allow::StateWrite]).render(&[]);
 
@@ -72,6 +73,15 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<View> {
                     .color(Color::Danger)
                     .attribute("data-linker-call", "reset")
                     .attribute("data-linker-confirm", "確定歸零？")
+                    .render(),
+            )
+            .with_html(
+                "server_card",
+                Card::new("Stateful：伺服器保存收合狀態的 Card")
+                    .description("收合鈕呼叫 CardLinker::toggle，狀態存在伺服器。")
+                    .server_collapsible(false, &card)
+                    .key("runtime-card")
+                    .push(Badge::new("CardLinker"))
                     .render(),
             )
             // On the submit button, not the form: `args="form"` dispatches a synthetic submit

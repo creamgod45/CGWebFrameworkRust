@@ -1,0 +1,41 @@
+{#- 客戶明細（PHP partials/customer/detail.blade.php）：自己掛一個 linker 實例與物件邊界 -#}
+<article class="customer-detail"
+         {{ linker_attrs }}
+         {{ cg_render_object("customerDetail", ["render", "state:read", "state:write"]) }}>
+    <header class="customer-detail-head">
+        <div class="customer-detail-avatar">
+            {% if customer.avatar_url %}
+                <img src="{{ customer.avatar_url }}" alt="{{ customer.name }}">
+            {% else %}
+                <span>{{ customer.initial }}</span>
+            {% endif %}
+        </div>
+        <div class="customer-detail-heading">
+            <h1 class="customer-detail-name">{{ customer.name }}</h1>
+            <p class="customer-detail-sub">{{ __('customer.created_at', date=customer.created_at or '') }}</p>
+        </div>
+    </header>
+
+    <dl class="customer-detail-fields">
+        {% for field in ["email", "phone", "address", "city", "state", "country", "zip_code"] %}
+            <div class="customer-detail-row">
+                <dt>{{ __('view.components.' ~ field) }}</dt>
+                <dd class="{{ 'is-empty' if not customer[field] }}">{{ customer[field] if customer[field] else '—' }}</dd>
+            </div>
+        {% endfor %}
+    </dl>
+
+    <footer class="customer-detail-actions">
+        <a class="form-input-button fit" href="/customer/index"
+           data-cg-event="customerIndex" data-render-name="customer">{{ __('customer.back') }}</a>
+
+        {#- back=1：這一頁沒有列表可以重畫，刪完由伺服器換回列表頁 #}
+        <button type="button" class="form-input-button fit"
+                data-linker-call="remove" data-linker-args='{"id": {{ customer.id }}, "back": true}'
+                data-linker-confirm="{{ __('customer.confirm_delete', name=customer.name) }}"
+                data-linker-confirm-danger
+                data-linker-confirm-title="{{ __('customer.delete') }}"
+                data-linker-confirm-label="{{ __('customer.delete') }}"
+                data-linker-confirm-target=".customer-detail-actions">{{ __('customer.delete') }}</button>
+    </footer>
+</article>

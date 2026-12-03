@@ -1,0 +1,16 @@
+<article class="rounded-2xl border border-emerald-300 bg-white p-5 shadow-sm dark:border-emerald-800 dark:bg-slate-900">
+    <div class="flex items-center justify-between gap-3">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Request created</p>
+            <h2 class="mt-1 font-mono text-lg font-bold">{{ transfer.number }}</h2>
+        </div>
+        <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">{{ transfer.status | upper }}</span>
+    </div>
+
+    <dl class="mt-4 space-y-2 text-xs">
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">路線</dt><dd class="text-right">{{ transfer.source_code }} → {{ transfer.destination_code }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">商品</dt><dd class="text-right">{{ transfer.sku }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">保留數量</dt><dd class="text-right">{{ transfer.total_quantity }} {{ transfer.unit }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500">到貨日</dt><dd class="text-right">{{ transfer.expected_arrival_date }}</dd></div>
+    </dl>
+</article>

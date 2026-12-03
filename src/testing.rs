@@ -11,6 +11,9 @@ pub fn configure() -> ApplicationBuilder {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
             ("APP_ENV", "testing"),
+            // .env points at the PHP app's shared PostgreSQL; tests keep their own SQLite copies.
+            ("DB_CONNECTION", "sqlite"),
+            ("DATABASE_URL", "sqlite://storage/app/database.sqlite?mode=rwc"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),

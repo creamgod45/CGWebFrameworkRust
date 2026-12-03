@@ -1,0 +1,94 @@
+{#- FlowStock 頁面共用的片段（PHP pages/warehouse/_nav、_messages、_status、_skeleton、_noscript） -#}
+
+{% macro nav(section) -%}
+<header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-4 sm:px-6 lg:px-8">
+        <a href="/warehouse" class="mr-5 text-lg font-black tracking-tight text-slate-950">FlowStock</a>
+        {% for key, url, label in [["index", "/warehouse", "總覽"], ["inventory", "/warehouse/inventory", "即時庫存"], ["material-requests", "/warehouse/material-requests", "物料申請"], ["production-orders", "/warehouse/production-orders", "生產製令"], ["movements", "/warehouse/movements", "異動帳"], ["catalog", "/warehouse/catalog", "主檔與 BOM"]] %}
+            <a href="{{ url }}" class="rounded-lg px-3 py-2 text-sm font-semibold {{ 'bg-indigo-600 text-white' if section == key else 'text-slate-600 hover:bg-slate-100 hover:text-slate-950' }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</header>
+{%- endmacro %}
+
+{% macro messages(success, errors) -%}
+{% if success %}
+    <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800" role="status">{{ success }}</div>
+{% endif %}
+{% if errors %}
+    <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+        <p class="font-bold">操作未完成</p>
+        <ul class="mt-1 list-inside list-disc">
+            {% for field, list in errors | items %}{% for error in list %}<li>{{ error }}</li>{% endfor %}{% endfor %}
+        </ul>
+    </div>
+{% endif %}
+{%- endmacro %}
+
+{% macro status(value) -%}
+{%- set map = {
+    "draft": ["草稿", "bg-slate-100 text-slate-700"],
+    "submitted": ["待審核", "bg-amber-100 text-amber-800"],
+    "approved": ["已核准", "bg-blue-100 text-blue-800"],
+    "issued": ["已領料", "bg-emerald-100 text-emerald-800"],
+    "rejected": ["已駁回", "bg-rose-100 text-rose-800"],
+    "cancelled": ["已取消", "bg-slate-200 text-slate-600"],
+    "released": ["已發放", "bg-cyan-100 text-cyan-800"],
+    "in_progress": ["生產中", "bg-violet-100 text-violet-800"],
+    "completed": ["已完工", "bg-emerald-100 text-emerald-800"],
+} -%}
+{%- set pair = map[value] if value in map else [value, "bg-slate-100 text-slate-700"] -%}
+<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold {{ pair[1] }}">{{ pair[0] }}</span>
+{%- endmacro %}
+
+{#- 資料片段到達前的佔位骨架：只有版面、沒有資料，render 取回資料片段後整塊換掉 #}
+{% macro skeleton(variant="table", columns=6, rows=8, toolbar=false) -%}
+{%- set bar = "block rounded bg-slate-200 animate-pulse" -%}
+<p class="sr-only" role="status">資料載入中…</p>
+<div aria-hidden="true">
+{% if variant == "dashboard" %}
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+        {% for i in range(6) %}
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <span class="{{ bar }} h-4 w-16"></span><span class="{{ bar }} mt-3 h-8 w-20"></span><span class="{{ bar }} mt-2 h-3 w-8"></span>
+            </div>
+        {% endfor %}
+    </section>
+    <div class="mt-7 grid gap-6 lg:grid-cols-[1.35fr_.85fr]">
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-200 px-5 py-4"><span class="{{ bar }} h-5 w-28"></span></div>
+            <div class="divide-y divide-slate-100">
+                {% for i in range(8) %}
+                    <div class="flex items-center gap-4 px-5 py-4"><span class="{{ bar }} h-4 w-20"></span><span class="{{ bar }} h-4 flex-1"></span><span class="{{ bar }} h-4 w-24"></span><span class="{{ bar }} h-4 w-12"></span></div>
+                {% endfor %}
+            </div>
+        </section>
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <span class="{{ bar }} mb-4 h-5 w-20"></span>
+            <div class="space-y-3">
+                {% for i in range(4) %}
+                    <div class="rounded-xl border border-slate-200 p-4"><span class="{{ bar }} h-4 w-32"></span><span class="{{ bar }} mt-2 h-3 w-48"></span><span class="{{ bar }} mt-3 h-3 w-24"></span></div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+{% else %}
+    {% if toolbar %}<div class="mb-6 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5"><span class="block h-5 w-48 animate-pulse rounded bg-indigo-200"></span></div>{% endif %}
+    <div class="mb-5 flex flex-wrap gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <span class="{{ bar }} h-9 w-40 rounded-xl"></span><span class="{{ bar }} h-9 w-64 rounded-xl"></span><span class="{{ bar }} h-9 w-20 rounded-xl"></span>
+    </div>
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex gap-6 bg-slate-100 px-4 py-3">{% for c in range(columns) %}<span class="block h-3 flex-1 animate-pulse rounded bg-slate-300"></span>{% endfor %}</div>
+        <div class="divide-y divide-slate-100">
+            {% for r in range(rows) %}<div class="flex gap-6 px-4 py-4">{% for c in range(columns) %}<span class="{{ bar }} h-4 flex-1"></span>{% endfor %}</div>{% endfor %}
+        </div>
+    </div>
+{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro noscript() -%}
+<noscript>
+    <p class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">此頁的資料在頁面載入後才向伺服器取得，請啟用 JavaScript。</p>
+</noscript>
+{%- endmacro %}

@@ -1,0 +1,14 @@
+{% extends "layouts/base-ui.html" %}
+{% import "pages/warehouse/_macros.html" as w %}
+{% block body %}
+<div class="min-h-screen bg-slate-50 text-slate-900">
+    {{ w.nav(page.section) }}
+    {#- linker：WarehouseLinker（stateless）—— 篩選、入庫、盤點；兩者掛在不會被重畫的外層 #}
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" {{ linker_attrs }} {{ cg_render_object("warehouseInventory", ["render", "state:read", "state:write"]) }}>
+        {{ w.messages(page.success, errors) }}
+        <div class="mb-6"><h1 class="text-3xl font-black">即時庫存</h1><p class="mt-1 text-slate-500">依倉庫、品項與批號管理庫存；可用量＝現有量－保留量。</p></div>
+        <div id="warehouse-inventory" aria-busy="true" {{ auto_attrs }}>{{ w.skeleton("table", columns=7, toolbar=true) }}</div>
+        {{ w.noscript() }}
+    </main>
+</div>
+{% endblock %}

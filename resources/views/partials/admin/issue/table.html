@@ -1,0 +1,97 @@
+{#-
+    管理端表格的外殼（PHP partials/admin/issue/table.blade.php）：工具列 + 批次動作 + 表頭 + 注入點。
+      勾選     → 客戶端狀態（data-state-*），不需要伺服器知道
+      排序分頁 → 伺服器端狀態（IssueAdminLinker），跟著查詢走
+      資料列   → render 片段，HTML 不經過 linker
+-#}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+
+<div class="issue-admin"
+     {{ linker_attrs }}
+     {{ cg_render_object("issueAdmin", ["render", "state:read", "state:write"]) }}
+     data-state-init='{{ table.state_init | tojson }}'>
+
+    <h1 class="issue-title">{{ __('issue.admin.title') }}</h1>
+
+    <section class="issue-admin-filters">
+        <label>
+            {{ __('issue.filter.keyword') }}
+            <input type="search" data-state-bind="keyword"
+                   data-linker-call="filter" data-linker-on="input" data-linker-debounce="400"
+                   data-linker-args="keyword,status,product,handler"
+                   placeholder="{{ __('issue.filter.keyword_hint') }}">
+        </label>
+        <label>
+            {{ __('issue.field.status') }}
+            <select data-state-bind="status" data-linker-call="filter" data-linker-args="keyword,status,product,handler">
+                <option value="">{{ __('issue.filter.any') }}</option>
+                {% for option in table.statuses %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>
+            {{ __('issue.field.product') }}
+            <select data-state-bind="product" data-linker-call="filter" data-linker-args="keyword,status,product,handler">
+                <option value="">{{ __('issue.filter.any') }}</option>
+                {% for option in table.products %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>
+            {{ __('issue.field.handler') }}
+            <select data-state-bind="handler" data-linker-call="filter" data-linker-args="keyword,status,product,handler">
+                <option value="">{{ __('issue.filter.any') }}</option>
+                {% for handler in table.handlers %}<option value="{{ handler.id }}">{{ handler.name }}</option>{% endfor %}
+            </select>
+        </label>
+    </section>
+
+    {#- 批次動作列：只有選到東西才出現（selectedCount 由 issueAdminSelect 事件維護） #}
+    <section class="issue-admin-bulk" data-state-show="hasSelection">
+        <p>{{ __('issue.admin.selected') }}<span data-state-text="selectedCount">0</span></p>
+
+        <label>
+            {{ __('issue.admin.bulk_status') }}
+            <select data-state-bind="bulkStatus">
+                <option value="">—</option>
+                {% for option in table.statuses %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <button type="button" class="form-input-button fit" data-cg-event="issueAdminBulk" data-param-action="bulkStatus">{{ __('issue.admin.apply') }}</button>
+
+        <label>
+            {{ __('issue.admin.bulk_assign') }}
+            <select data-state-bind="bulkHandler">
+                <option value="">—</option>
+                {% for handler in table.handlers %}<option value="{{ handler.id }}">{{ handler.name }}</option>{% endfor %}
+            </select>
+        </label>
+        <button type="button" class="form-input-button fit" data-cg-event="issueAdminBulk" data-param-action="bulkAssign">{{ __('issue.admin.apply') }}</button>
+
+        <button type="button" class="form-input-button fit is-danger"
+                data-cg-event="issueAdminBulk" data-param-action="bulkDelete"
+                data-param-confirm="{{ __('issue.admin.confirm_delete') }}">{{ __('issue.admin.bulk_delete') }}</button>
+    </section>
+
+    <table class="issue-admin-table">
+        <thead>
+            <tr>
+                <th class="is-check"><input type="checkbox" data-cg-event="issueAdminSelectAll" data-cg-on="change"></th>
+                {#- 表頭排序走 linker：排序狀態住在伺服器，再點一次換方向也由伺服器判斷 #}
+                {% for column in table.sort_columns %}
+                    <th>
+                        <button type="button" class="issue-sort" data-linker-call="sort" data-linker-args='{"by": "{{ column.field }}"}'>
+                            {{ column.label }}
+                            {% if table.sort.by == column.field %}<span aria-hidden="true">{{ '▲' if table.sort.dir == 'asc' else '▼' }}</span>{% endif %}
+                        </button>
+                    </th>
+                {% endfor %}
+                <th>{{ __('issue.field.subject') }}</th>
+                <th>{{ __('issue.field.handler') }}</th>
+                <th>{{ __('issue.admin.actions') }}</th>
+            </tr>
+        </thead>
+        {#- 注入點：排序、篩選、批次動作完成後只換這一塊 #}
+        <tbody id="issue-admin-rows">
+            {% include "partials/admin/issue/rows.html" %}
+        </tbody>
+    </table>
+</div>

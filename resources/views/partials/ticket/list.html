@@ -1,0 +1,83 @@
+{#-
+    工單列表的外殼（PHP partials/ticket/list.blade.php）。linker：伺服器端實例（精靈走到第幾步、
+    篩選條件）；renderObject：客戶端狀態。四個視窗的開關 key 也落在這個命名空間 ——
+    視窗與它的觸發鈕必須在同一個物件裡，key 才對得起來。
+-#}
+{% import "components/ui.html" as ui %}
+{% if standalone %}{% include "partials/menu-bar.html" %}{% endif %}
+
+<div class="ticket-page"
+     {{ linker_attrs }}
+     {{ cg_render_object("ticketList", ["render", "state:read", "state:write"]) }}
+     data-state-init='{{ list.state_init | tojson }}'>
+
+    <header class="ticket-head">
+        <h1 class="ticket-title">{{ __('ticket.index') }}</h1>
+        <div class="ticket-head-actions">
+            {#- 開視窗是純客戶端狀態，一個請求都不會發 #}
+            <button type="button" class="form-input-button fit" data-state-set="newTicket=true">{{ __('ticket.create') }}</button>
+            <button type="button" class="form-input-button fit" data-state-set="quickTicket=true">{{ __('ticket.create_quick') }}</button>
+            <button type="button" class="form-input-button fit" data-state-set="ticketGuide=true">{{ __('ticket.guide.open') }}</button>
+        </div>
+    </header>
+
+    {#- 篩選列不會被重畫。包成 GET form 並給 name：linker 依名稱取值時先找 element.form，
+        否則會抓到精靈裡的同名欄位（product）；沒有 JS 時按 Enter 走一般導頁 #}
+    <form class="ticket-filters" method="GET" action="/ticket/index" role="search">
+        <label>
+            {{ __('ticket.filter.keyword') }}
+            <input type="search" name="keyword" data-state-bind="keyword"
+                   data-linker-call="filter" data-linker-on="input" data-linker-debounce="400"
+                   data-linker-args="keyword,status,product" placeholder="{{ __('ticket.filter.keyword_hint') }}">
+        </label>
+        <label>
+            {{ __('ticket.field.status') }}
+            <select name="status" data-state-bind="status" data-linker-call="filter" data-linker-args="keyword,status,product">
+                <option value="">{{ __('ticket.filter.any') }}</option>
+                {% for option in list.statuses %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>
+            {{ __('ticket.field.product') }}
+            <select name="product" data-state-bind="product" data-linker-call="filter" data-linker-args="keyword,status,product">
+                <option value="">{{ __('ticket.filter.any') }}</option>
+                {% for option in list.products %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <p class="ticket-filter-hint">{{ __('ticket.filter.matched') }}<span data-state-text="matchCount">{{ list.total }}</span></p>
+    </form>
+
+    {#- 重畫的注入點。掛載點與注入點不能是同一個元素 #}
+    <div id="ticket-list-results">
+        {% include "partials/ticket/results.html" %}
+    </div>
+
+    {#- 中心彈出：開單精靈。static —— 遮罩與 Esc 不關閉，填到一半不會被誤觸清掉 #}
+    {% call ui.modal("newTicket", "center", __('ticket.wizard.title'), static=true) %}
+        <div id="ticket-wizard-host">
+            {% with wizard = server_wizard %}{% include "partials/ticket/form.html" %}{% endwith %}
+        </div>
+    {% endcall %}
+
+    {#- 同一個視窗換成本地版精靈：畫面一模一樣，差別全在 Network（伺服器版三個請求，本地版一個） #}
+    {% call ui.modal("quickTicket", "center", __('ticket.wizard.local_title'), static=true) %}
+        <div id="ticket-quick-wizard-host">
+            {% with wizard = local_wizard %}{% include "partials/ticket/form.html" %}{% endwith %}
+        </div>
+    {% endcall %}
+
+    {#- 右側抽屜：快速預覽。內容由清單上那顆按鈕的 renderBlade 填 #}
+    {% call ui.modal("ticketPreview", "right", __('ticket.preview')) %}
+        <div id="ticket-drawer-body"><p class="ticket-empty">{{ __('ticket.preview_hint') }}</p></div>
+    {% endcall %}
+
+    {#- 左側抽屜：純靜態說明 #}
+    {% call ui.modal("ticketGuide", "left", __('ticket.guide.title')) %}
+        <ol class="ticket-guide">
+            <li>{{ __('ticket.guide.step1') }}</li>
+            <li>{{ __('ticket.guide.step2') }}</li>
+            <li>{{ __('ticket.guide.step3') }}</li>
+        </ol>
+        <p class="ticket-guide-note">{{ __('ticket.guide.note') }}</p>
+    {% endcall %}
+</div>

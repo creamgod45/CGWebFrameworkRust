@@ -1,0 +1,48 @@
+{#- 只有清單（PHP partials/issue/results.blade.php）：篩選改變時只換這一塊 -#}
+<section class="issue-list">
+    {% for issue in list.issues %}
+        <article class="issue-card is-{{ issue.status }}">
+            <div class="issue-card-body">
+                <p class="issue-card-head">
+                    <span class="issue-code">{{ issue.code }}</span>
+                    <span class="issue-chip is-{{ issue.status }}">{{ issue.status_label }}</span>
+                    <span class="issue-chip">{{ issue.product_label }}</span>
+                    <span class="issue-chip">{{ issue.category_label }}</span>
+                    {% if issue.files_count %}<span class="issue-chip">{{ __('issue.files_count', count=issue.files_count) }}</span>{% endif %}
+                </p>
+                <p class="issue-card-subject">{{ issue.subject }}</p>
+                <p class="issue-card-excerpt">{{ issue.excerpt }}</p>
+                <p class="issue-card-meta">
+                    {% if issue.customer %}<span>{{ issue.customer }}</span>{% endif %}
+                    <span>{{ __('issue.field.handler') }}：{{ issue.handler or __('issue.unassigned') }}</span>
+                    <span>{{ __('issue.updated_at', date=issue.updated_at) }}</span>
+                </p>
+            </div>
+
+            <div class="issue-card-actions">
+                {#- 保留 href：中鍵開新分頁、無 JS 時走正常導頁 #}
+                <a class="form-input-button fit" href="/issue/view/{{ issue.id }}"
+                   data-cg-event="renderBlade" data-render-name="issue" data-render-method="page"
+                   data-param-id="{{ issue.id }}" data-param-mode="page">{{ __('issue.view') }}</a>
+
+                {% if issue.can_update %}
+                    <button type="button" class="form-input-button fit"
+                            data-linker-call="edit" data-linker-args='{"id": {{ issue.id }}}'>{{ __('issue.edit') }}</button>
+                {% endif %}
+
+                {#- 伺服器的轉移表決定能改成什麼，模板只畫「現在允許的」 #}
+                {% for target in issue.reporter_targets %}
+                    <button type="button" class="form-input-button fit"
+                            data-linker-call="changeStatus"
+                            data-linker-args='{"id": {{ issue.id }}, "status": "{{ target.value }}"}'
+                            data-linker-confirm="{{ __('issue.confirm_status', status=target.label) }}"
+                            data-linker-confirm-title="{{ target.label }}">{{ target.label }}</button>
+                {% endfor %}
+            </div>
+        </article>
+    {% else %}
+        <p class="issue-empty">{{ __('issue.empty') }}</p>
+    {% endfor %}
+
+    {{ list.pager | safe }}
+</section>

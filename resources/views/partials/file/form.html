@@ -1,0 +1,42 @@
+{#-
+    檔案表單（PHP partials/file/form.blade.php）。file 為 none 是上傳新檔（FileDrop 直接建立資料列，
+    不經過這個 form 的 action）；有值是改顯示名稱。
+-#}
+{% import "components/forms.html" as forms %}
+{% set editing = file is defined and file %}
+<form id="file-form" class="file-form" method="POST"
+      action="{{ '/file/update/' ~ file.id if editing else '/file/index' }}"
+      data-file-id="{{ file.id if editing else '' }}">
+    {{ csrf_field() }}
+    {% include "partials/form-errors.html" %}
+
+    <p class="file-form-mode">{{ __('file.mode.edit', name=file.original_name) if editing else __('file.mode.create') }}</p>
+
+    {% if editing %}
+        {{ forms.input_text("original_name", __('file.fields.name'), value=old("original_name", file.original_name)) }}
+        {#- 實際存檔名是隨機字串，只讀 #}
+        {{ forms.input_text("filename", __('file.fields.stored'), value=file.filename, attrs={"disabled": "disabled", "readonly": "readonly"}) }}
+
+        <div class="form-input-grid">
+            {{ forms.submit(__('file.save'), type="full", attrs={"data-cg-event": "fileSave"}) }}
+            {{ forms.submit(__('file.cancel'), type="full", attrs={"data-cg-event": "fileReset"}) }}
+        </div>
+    {% else %}
+        <div class="form-input-grid">
+            <label>{{ __('file.upload') }}</label>
+            <div>
+                {#- 上傳完成後直接重整：資料列已經建立，重整讓列表反映結果最省事 #}
+                {{ file_drop("uploaded",
+                    multiple=10,
+                    layout="grid",
+                    dropzone="auto",
+                    behavior="auto",
+                    max_size="1000MB",
+                    chunk="2MB",
+                    thumbnail=[120, 120, "cover"],
+                    guard="pending",
+                    on={"allDone": 'if (detail.items.some(i => i.status === "done")) window.location.reload()'}) }}
+            </div>
+        </div>
+    {% endif %}
+</form>

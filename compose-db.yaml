@@ -1,0 +1,25 @@
+name: cgwebframework-db
+
+services:
+    postgres:
+        image: postgres:19
+        container_name: cgwebframework-postgres
+        environment:
+            POSTGRES_DB: '${DB_DATABASE}'
+            POSTGRES_USER: '${DB_USERNAME}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD}'
+        ports:
+            - '127.0.0.1:5432:5432'
+        volumes:
+            # PostgreSQL 18 官方映像的資料目錄為 /var/lib/postgresql（含版本子目錄）
+            - postgres_data:/var/lib/postgresql
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+            interval: 10s
+            timeout: 5s
+            retries: 6
+            start_period: 20s
+
+volumes:
+    postgres_data:

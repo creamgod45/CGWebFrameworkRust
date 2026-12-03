@@ -1,0 +1,666 @@
+{
+    "admin/customer": {
+        "title": "Customer (from admin/customer.php)",
+        "list": ":count customers",
+        "only_en": "English only line",
+        "deep": {
+            "nested": {
+                "key": "Deep :thing"
+            }
+        }
+    },
+    "admin": {
+        "customer": {
+            "title": "Customer (from admin.php array)"
+        }
+    },
+    "auth": {
+        "failed": "These credentials do not match our records.",
+        "password": "The provided password is incorrect.",
+        "throttle": "Too many login attempts. Please try again in :seconds seconds.",
+        "welcome": "Welcome back, :name",
+        "logout": "You have been logged out.",
+        "logout_button": "Logout",
+        "registered": {
+            "title": "Registration complete",
+            "message": "Your account is ready. A verification email will be sent to :email.",
+            "start": "Get started",
+            "resend": "Resend verification"
+        },
+        "verification": {
+            "title": "Verify your email",
+            "notice": "A verification link was sent to :email. Open it to finish verification.",
+            "done": "Email verified.",
+            "sent": "Verification email sent to :email.",
+            "already": "This account is already verified.",
+            "disabled": "Email verification is not enabled (User does not implement MustVerifyEmail)."
+        }
+    },
+    "budget": {
+        "index": "Budget",
+        "not_found": "Budget not found",
+        "saved": "Saved",
+        "deleted": "Deleted",
+        "edit": "Edit budget",
+        "test": "test"
+    },
+    "customer": {
+        "index": "Customer",
+        "create": "Create Customer",
+        "list": "Customers (:count)",
+        "empty": "No customers yet.",
+        "view": "View",
+        "noscript": "This page needs JavaScript to load the details.",
+        "back": "Back to list",
+        "created_at": "Created :date",
+        "edit": "Edit",
+        "delete": "Delete",
+        "cancel": "Cancel edit",
+        "save": "Save changes",
+        "confirm_delete": "Delete \":name\"? This cannot be undone.",
+        "created": "Customer \":name\" created.",
+        "updated": "Customer \":name\" updated.",
+        "deleted": "Customer \":name\" deleted.",
+        "mode": {
+            "create": "New customer",
+            "edit": "Editing \":name\""
+        },
+        "search": "Search",
+        "search_hint": "Name or email",
+        "search_result": "Matches: :count",
+        "missing": "Customer not found.",
+        "validation": {
+            "email_taken": "That email is already in use",
+            "name": "Enter the customer name.",
+            "email": "Enter the email address."
+        }
+    },
+    "emails": {
+        "verify": {
+            "subject": "Verify your email for :app",
+            "preview": "One click confirms your email address for :app.",
+            "heading": "Verify your email",
+            "greeting": "Hi :name,",
+            "body": "Confirm this mailbox belongs to you by clicking the button below. Verification is required to receive important notices from :app.",
+            "button": "Verify email",
+            "expire": "This link expires in :minutes minutes.",
+            "fallback": "If the button does not work, copy this URL into your browser:",
+            "ignore": "If you did not create this account, ignore this email — nothing will happen."
+        }
+    },
+    "file": {
+        "index": "File",
+        "create": "Upload file",
+        "list": "Files (:count)",
+        "empty": "No files yet.",
+        "upload": "Upload",
+        "view": "View",
+        "edit": "Rename",
+        "delete": "Delete",
+        "download": "Download",
+        "save": "Save",
+        "cancel": "Cancel",
+        "back": "Back to list",
+        "uploaded_at": "Uploaded :date",
+        "no_preview": "No built-in preview for this format. Download to open it.",
+        "missing": "The record exists but the file is missing on disk. It may have been deleted manually.",
+        "noscript": "This page needs JavaScript to load the details.",
+        "confirm_delete": "Delete \":name\"? The file is removed from disk and cannot be recovered.",
+        "updated": "\":name\" updated.",
+        "deleted": "\":name\" deleted.",
+        "mode": {
+            "create": "Upload new files",
+            "edit": "Renaming \":name\""
+        },
+        "fields": {
+            "name": "Display name",
+            "stored": "Stored filename",
+            "type": "Type",
+            "mime": "MIME",
+            "size": "Size",
+            "disk": "Disk"
+        },
+        "validation": {
+            "name": "Enter a display name."
+        }
+    },
+    "filedrop": {
+        "drop": "Drop files here, or",
+        "browse": "browse",
+        "upload": "Start upload",
+        "upload_all": "Upload all (:count)",
+        "cancel": "Abort",
+        "retry": "Retry",
+        "remove": "Remove",
+        "rename": "Rename",
+        "rename_hint": "Display name",
+        "empty": "No files selected",
+        "queue": "Queue: :done / :total",
+        "columns": {
+            "name": "Name",
+            "size": "Size",
+            "status": "Status",
+            "actions": "Actions"
+        },
+        "status": {
+            "idle": "Pending",
+            "invalid": "Rejected",
+            "queued": "Queued",
+            "uploading": "Uploading",
+            "paused": "Paused",
+            "finalizing": "Finalizing",
+            "done": "Done",
+            "failed": "Failed",
+            "cancelled": "Aborted"
+        },
+        "errors": {
+            "too_many": "At most :max files",
+            "too_large": "File exceeds :max",
+            "bad_type": "Unsupported file type",
+            "offset": "Offset out of sync, resuming",
+            "network": "Connection lost",
+            "server": "Server error (:status)",
+            "aborted": "Aborted by user"
+        },
+        "server_busy": "Server is busy, holding…",
+        "guard": {
+            "blocked": "Uploads are still in progress. Wait for them to finish or remove them before submitting.",
+            "blocked_failed": "Some uploads failed. Retry or remove them before submitting."
+        }
+    },
+    "issue": {
+        "index": "Issues",
+        "view": "View",
+        "edit": "Edit",
+        "save": "Save changes",
+        "submit": "Submit issue",
+        "cancel": "Cancel",
+        "back": "Back to list",
+        "empty": "No matching issues.",
+        "unassigned": "Unassigned",
+        "no_customer": "No customer",
+        "no_revisions": "No edit history yet.",
+        "existing_files": "Attached files",
+        "conversation": "Conversation",
+        "no_comments": "No messages yet.",
+        "reply_placeholder": "Write a reply…",
+        "reply": "Send reply",
+        "replied": "Reply sent.",
+        "internal_note": "Internal note (hidden from reporter)",
+        "internal_badge": "Internal",
+        "closed_no_comment": "This issue is closed; replies are disabled.",
+        "revisions": "Edit history",
+        "updated_at": "Updated :date",
+        "files_count": ":count file(s)",
+        "revisions_count": ":count change(s)",
+        "missing": "Issue not found.",
+        "mode": {
+            "create": "New issue",
+            "edit": "Editing :code"
+        },
+        "field": {
+            "code": "Code",
+            "subject": "Subject",
+            "description": "Description",
+            "product": "Product",
+            "category": "Category",
+            "customer": "Customer",
+            "files": "Attachments",
+            "status": "Status",
+            "handler": "Handler",
+            "assignees": "Participants",
+            "reporter": "Reporter",
+            "updated_at": "Updated"
+        },
+        "product": {
+            "core": "Core",
+            "portal": "Portal",
+            "mobile": "Mobile",
+            "integration": "Integration"
+        },
+        "category": {
+            "bug": "Bug",
+            "question": "Question",
+            "feature": "Feature request",
+            "billing": "Billing",
+            "other": "Other"
+        },
+        "status": {
+            "open": "Open",
+            "progress": "In progress",
+            "pending": "Waiting on reporter",
+            "resolved": "Resolved",
+            "closed": "Closed"
+        },
+        "filter": {
+            "keyword": "Search",
+            "keyword_hint": "Code, subject or body",
+            "any": "Any",
+            "matched": "Matches: "
+        },
+        "created": "Issue :code created.",
+        "updated": "Issue :code updated.",
+        "assigned": "Handler for :code is now :name.",
+        "status_changed": "Status changed to :status.",
+        "transition_denied": "Cannot go from \":from\" straight to \":to\".",
+        "confirm_status": "Change the status to \":status\"?",
+        "validation": {
+            "product": "Pick a valid product",
+            "category": "Pick a valid category",
+            "customer": "That customer is not yours",
+            "status": "Unsupported status",
+            "handler": "Handler not found"
+        },
+        "revision": {
+            "by_comment": "Changed by reply",
+            "created": "Issue created"
+        },
+        "admin": {
+            "title": "Issue administration",
+            "actions": "Actions",
+            "selected": "Selected: ",
+            "bulk_status": "Bulk status",
+            "bulk_assign": "Bulk assign",
+            "bulk_delete": "Bulk delete",
+            "apply": "Apply",
+            "confirm_delete": "Delete the selected issues? This cannot be undone."
+        },
+        "bulk_result": ":done done, :skipped skipped."
+    },
+    "linker": {
+        "validation": "Please fix the highlighted fields.",
+        "policy": "You are not allowed to do that.",
+        "expired": "This screen has been idle too long. Reload and try again.",
+        "conflict": "The data changed elsewhere. Reload to continue.",
+        "busy": "This operation is busy. Try again shortly.",
+        "not_found": "Not found.",
+        "fatal": "Something went wrong. The error has been logged.",
+        "unknown_method": "Unsupported operation.",
+        "referer": "This request did not come from an allowed page.",
+        "unauthenticated": "Please sign in first.",
+        "unverified": "Please verify your email address first.",
+        "halted": "Halted by dd(); see the debug panel.",
+        "network": "Network error. This action may not have completed. Try again once you are back online.",
+        "unavailable": "The server is temporarily unavailable. Please try again shortly.",
+        "offline": "You are offline. What you typed is still here; send it again once you are back online."
+    },
+    "note": {
+        "index": "Notes",
+        "view": "View",
+        "edit": "Edit",
+        "delete": "Delete",
+        "back": "Back to list",
+        "save": "Save",
+        "cancel": "Cancel",
+        "archive_action": "Archive",
+        "unarchive": "Unarchive",
+        "archived_badge": "Archived",
+        "list": "Notes (:count)",
+        "empty": "No notes yet.",
+        "updated_at": "Updated :date",
+        "count_prefix": "Characters: ",
+        "mode": {
+            "create": "New note",
+            "edit": "Editing \":title\""
+        },
+        "field": {
+            "title": "Title",
+            "body": "Body",
+            "notebook": "Notebook",
+            "no_notebook": "Uncategorised",
+            "tags": "Tags",
+            "tags_hint": "Comma separated, up to 10",
+            "pinned": "Pin to top"
+        },
+        "filter": {
+            "keyword": "Search",
+            "keyword_hint": "Title or body",
+            "notebook": "Notebook",
+            "all_notebooks": "All notebooks",
+            "archived": "Archived only",
+            "compact": "Compact",
+            "searching": "Searching for "
+        },
+        "created": "Note \":title\" created.",
+        "updated": "Note \":title\" updated.",
+        "deleted": "Note \":title\" deleted.",
+        "archived": "\":title\" archived.",
+        "unarchived": "\":title\" unarchived.",
+        "confirm_delete": "Delete \":title\"? This cannot be undone.",
+        "count_suffix": "word"
+    },
+    "pagination": {
+        "label": "Pagination Navigation",
+        "previous": "&laquo; Previous",
+        "next": "Next &raquo;"
+    },
+    "passwords": {
+        "reset": "Your password has been reset.",
+        "sent": "We have emailed your password reset link.",
+        "throttled": "Please wait before retrying.",
+        "token": "This password reset token is invalid.",
+        "user": "We can't find a user with that email address."
+    },
+    "profile": {
+        "title": "Profile",
+        "save": "Save",
+        "saved": "Profile updated.",
+        "preview_invite": "Preview verification email"
+    },
+    "ticket": {
+        "index": "Tickets",
+        "create": "New ticket",
+        "create_quick": "Quick ticket",
+        "view": "View",
+        "preview": "Quick preview",
+        "preview_hint": "Pick a ticket on the left and its detail shows up here.",
+        "back": "Back to list",
+        "empty": "No matching tickets.",
+        "unassigned": "Unassigned",
+        "disabled": "Disabled",
+        "updated_at": "Updated :date",
+        "created": "Ticket :code created.",
+        "yes": "Yes",
+        "no": "No",
+        "field": {
+            "code": "Code",
+            "title": "Subject",
+            "description": "Description",
+            "product": "Product",
+            "category": "Category",
+            "status": "Status",
+            "enable": "Active immediately",
+            "reporter": "Reporter",
+            "assignee": "Assignee",
+            "updated_at": "Updated at"
+        },
+        "filter": {
+            "keyword": "Keyword",
+            "keyword_hint": "Code, subject or description",
+            "any": "Any",
+            "matched": "Matched "
+        },
+        "wizard": {
+            "title": "New ticket",
+            "step1": "Product & category",
+            "step1_hint": "Scope it first",
+            "step2": "Subject & description",
+            "step2_hint": "Spell out the problem",
+            "step3": "Review & submit",
+            "step3_hint": "One last look",
+            "next": "Next",
+            "back": "Back",
+            "submit": "Submit ticket",
+            "restart": "Start over",
+            "restart_confirm": "Everything you filled in will be cleared. Continue?",
+            "local_title": "Quick ticket (local)",
+            "local_note": "This version stays offline until you submit. Everything is validated in one go, and you are sent back to whichever step failed.",
+            "mode": {
+                "server": "Server: every step is validated before you move on, so steps cannot be skipped",
+                "local": "Local: no requests until submit; the draft lives only in this tab"
+            }
+        },
+        "guide": {
+            "open": "How it works",
+            "title": "Opening a ticket",
+            "step1": "Pick the product and category — that decides who gets it.",
+            "step2": "One sentence for the subject; steps and expected result in the description.",
+            "step3": "The review step lists everything back before you submit.",
+            "note": "Every step is validated on the server; skipping steps in the browser does nothing."
+        },
+        "validation": {
+            "product": "Pick a product.",
+            "category": "Pick a category.",
+            "title": "Subject is required and must be 160 characters or fewer.",
+            "description": "Description must be 255 characters or fewer."
+        }
+    },
+    "validation": {
+        "accepted": "The :attribute field must be accepted.",
+        "accepted_if": "The :attribute field must be accepted when :other is :value.",
+        "active_url": "The :attribute field must be a valid URL.",
+        "after": "The :attribute field must be a date after :date.",
+        "after_or_equal": "The :attribute field must be a date after or equal to :date.",
+        "alpha": "The :attribute field must only contain letters.",
+        "alpha_dash": "The :attribute field must only contain letters, numbers, dashes, and underscores.",
+        "alpha_num": "The :attribute field must only contain letters and numbers.",
+        "any_of": "The :attribute field is invalid.",
+        "array": "The :attribute field must be an array.",
+        "array_keys": "The :attribute field must only contain the following keys: :values.",
+        "ascii": "The :attribute field must only contain single-byte alphanumeric characters and symbols.",
+        "base64": "The :attribute field must be a valid Base64 string.",
+        "before": "The :attribute field must be a date before :date.",
+        "before_or_equal": "The :attribute field must be a date before or equal to :date.",
+        "between": {
+            "array": "The :attribute field must have between :min and :max items.",
+            "file": "The :attribute field must be between :min and :max kilobytes.",
+            "numeric": "The :attribute field must be between :min and :max.",
+            "string": "The :attribute field must be between :min and :max characters."
+        },
+        "boolean": "The :attribute field must be true or false.",
+        "can": "The :attribute field contains an unauthorized value.",
+        "confirmed": "The :attribute field confirmation does not match.",
+        "contains": "The :attribute field is missing a required value.",
+        "current_password": "The password is incorrect.",
+        "date": "The :attribute field must be a valid date.",
+        "date_equals": "The :attribute field must be a date equal to :date.",
+        "date_format": "The :attribute field must match the format :format.",
+        "decimal": "The :attribute field must have :decimal decimal places.",
+        "declined": "The :attribute field must be declined.",
+        "declined_if": "The :attribute field must be declined when :other is :value.",
+        "different": "The :attribute field and :other must be different.",
+        "digits": "The :attribute field must be :digits digits.",
+        "digits_between": "The :attribute field must be between :min and :max digits.",
+        "dimensions": "The :attribute field has invalid image dimensions.",
+        "distinct": "The :attribute field has a duplicate value.",
+        "doesnt_contain": "The :attribute field must not contain any of the following: :values.",
+        "doesnt_end_with": "The :attribute field must not end with one of the following: :values.",
+        "doesnt_start_with": "The :attribute field must not start with one of the following: :values.",
+        "email": "The :attribute field must be a valid email address.",
+        "encoding": "The :attribute field must be encoded in :encoding.",
+        "ends_with": "The :attribute field must end with one of the following: :values.",
+        "enum": "The selected :attribute is invalid.",
+        "exists": "The selected :attribute is invalid.",
+        "extensions": "The :attribute field must have one of the following extensions: :values.",
+        "file": "The :attribute field must be a file.",
+        "filled": "The :attribute field must have a value.",
+        "gt": {
+            "array": "The :attribute field must have more than :value items.",
+            "file": "The :attribute field must be greater than :value kilobytes.",
+            "numeric": "The :attribute field must be greater than :value.",
+            "string": "The :attribute field must be greater than :value characters."
+        },
+        "gte": {
+            "array": "The :attribute field must have :value items or more.",
+            "file": "The :attribute field must be greater than or equal to :value kilobytes.",
+            "numeric": "The :attribute field must be greater than or equal to :value.",
+            "string": "The :attribute field must be greater than or equal to :value characters."
+        },
+        "hex_color": "The :attribute field must be a valid hexadecimal color.",
+        "image": "The :attribute field must be an image.",
+        "in": "The selected :attribute is invalid.",
+        "in_array": "The :attribute field must exist in :other.",
+        "in_array_keys": "The :attribute field must contain at least one of the following keys: :values.",
+        "integer": "The :attribute field must be an integer.",
+        "ip": "The :attribute field must be a valid IP address.",
+        "ipv4": "The :attribute field must be a valid IPv4 address.",
+        "ipv6": "The :attribute field must be a valid IPv6 address.",
+        "json": "The :attribute field must be a valid JSON string.",
+        "list": "The :attribute field must be a list.",
+        "lowercase": "The :attribute field must be lowercase.",
+        "lt": {
+            "array": "The :attribute field must have less than :value items.",
+            "file": "The :attribute field must be less than :value kilobytes.",
+            "numeric": "The :attribute field must be less than :value.",
+            "string": "The :attribute field must be less than :value characters."
+        },
+        "lte": {
+            "array": "The :attribute field must not have more than :value items.",
+            "file": "The :attribute field must be less than or equal to :value kilobytes.",
+            "numeric": "The :attribute field must be less than or equal to :value.",
+            "string": "The :attribute field must be less than or equal to :value characters."
+        },
+        "mac_address": "The :attribute field must be a valid MAC address.",
+        "max": {
+            "array": "The :attribute field must not have more than :max items.",
+            "file": "The :attribute field must not be greater than :max kilobytes.",
+            "numeric": "The :attribute field must not be greater than :max.",
+            "string": "The :attribute field must not be greater than :max characters."
+        },
+        "max_digits": "The :attribute field must not have more than :max digits.",
+        "mimes": "The :attribute field must be a file of type: :values.",
+        "mimetypes": "The :attribute field must be a file of type: :values.",
+        "min": {
+            "array": "The :attribute field must have at least :min items.",
+            "file": "The :attribute field must be at least :min kilobytes.",
+            "numeric": "The :attribute field must be at least :min.",
+            "string": "The :attribute field must be at least :min characters."
+        },
+        "min_digits": "The :attribute field must have at least :min digits.",
+        "missing": "The :attribute field must be missing.",
+        "missing_if": "The :attribute field must be missing when :other is :value.",
+        "missing_unless": "The :attribute field must be missing unless :other is :value.",
+        "missing_with": "The :attribute field must be missing when :values is present.",
+        "missing_with_all": "The :attribute field must be missing when :values are present.",
+        "multiple_of": "The :attribute field must be a multiple of :value.",
+        "not_in": "The selected :attribute is invalid.",
+        "not_regex": "The :attribute field format is invalid.",
+        "numeric": "The :attribute field must be a number.",
+        "password": {
+            "letters": "The :attribute field must contain at least one letter.",
+            "mixed": "The :attribute field must contain at least one uppercase and one lowercase letter.",
+            "numbers": "The :attribute field must contain at least one number.",
+            "symbols": "The :attribute field must contain at least one symbol.",
+            "uncompromised": "The given :attribute has appeared in a data leak. Please choose a different :attribute."
+        },
+        "present": "The :attribute field must be present.",
+        "present_if": "The :attribute field must be present when :other is :value.",
+        "present_unless": "The :attribute field must be present unless :other is :value.",
+        "present_with": "The :attribute field must be present when :values is present.",
+        "present_with_all": "The :attribute field must be present when :values are present.",
+        "prohibited": "The :attribute field is prohibited.",
+        "prohibited_if": "The :attribute field is prohibited when :other is :value.",
+        "prohibited_if_accepted": "The :attribute field is prohibited when :other is accepted.",
+        "prohibited_if_declined": "The :attribute field is prohibited when :other is declined.",
+        "prohibited_unless": "The :attribute field is prohibited unless :other is in :values.",
+        "prohibits": "The :attribute field prohibits :other from being present.",
+        "regex": "The :attribute field format is invalid.",
+        "required": "The :attribute field is required.",
+        "required_array_keys": "The :attribute field must contain entries for: :values.",
+        "required_if": "The :attribute field is required when :other is :value.",
+        "required_if_accepted": "The :attribute field is required when :other is accepted.",
+        "required_if_declined": "The :attribute field is required when :other is declined.",
+        "required_unless": "The :attribute field is required unless :other is in :values.",
+        "required_with": "The :attribute field is required when :values is present.",
+        "required_with_all": "The :attribute field is required when :values are present.",
+        "required_without": "The :attribute field is required when :values is not present.",
+        "required_without_all": "The :attribute field is required when none of :values are present.",
+        "same": "The :attribute field must match :other.",
+        "size": {
+            "array": "The :attribute field must contain :size items.",
+            "file": "The :attribute field must be :size kilobytes.",
+            "numeric": "The :attribute field must be :size.",
+            "string": "The :attribute field must be :size characters."
+        },
+        "starts_with": "The :attribute field must start with one of the following: :values.",
+        "string": "The :attribute field must be a string.",
+        "timezone": "The :attribute field must be a valid timezone.",
+        "unique": "The :attribute has already been taken.",
+        "uploaded": "The :attribute failed to upload.",
+        "uppercase": "The :attribute field must be uppercase.",
+        "url": "The :attribute field must be a valid URL.",
+        "ulid": "The :attribute field must be a valid ULID.",
+        "uuid": "The :attribute field must be a valid UUID.",
+        "custom": {
+            "attribute-name": {
+                "rule-name": "custom-message"
+            }
+        },
+        "attributes": []
+    },
+    "view": {
+        "components": {
+            "email": "Email",
+            "login": {
+                "button": "Log in"
+            },
+            "name": "Name",
+            "password": "Password",
+            "username": "Username",
+            "register": {
+                "button": "Register"
+            },
+            "password_confirmation": "Password Confirmation",
+            "remember": "Remember Login",
+            "avatar": "Avatar",
+            "avatar_upload": "Upload new avatar",
+            "avatar_remove": "Remove avatar",
+            "password_show": "Show password",
+            "password_hide": "Hide password",
+            "phone": "Phone",
+            "address": "Address",
+            "city": "City",
+            "state": "State",
+            "country": "Country",
+            "zip_code": "Zip code"
+        },
+        "notify": {
+            "register_confirm": "Create the account with :email?",
+            "form_errors": "There is a problem with this form",
+            "actions": {
+                "confirm": "Confirm",
+                "cancel": "Cancel",
+                "rollback": "Roll back",
+                "abort": "Abort",
+                "dismiss": "Dismiss",
+                "custom": "Run",
+                "confirm_again": "Click again to confirm"
+            }
+        },
+        "menu": {
+            "main": "Main navigation",
+            "language": "Language"
+        },
+        "locales": {
+            "en": "English",
+            "zh_TW": "Traditional Chinese",
+            "zh-HK": "Hong Kong (Traditional Chinese)"
+        },
+        "validation": {
+            "account": "Enter your username or email.",
+            "password": "Enter your password.",
+            "password_confirmation": "Confirm your password.",
+            "throttle": "Too many attempts. Try again in :seconds seconds.",
+            "throttled": "Too many attempts. Try again later."
+        },
+        "english": "English",
+        "Traditional Chinese": "Traditional Chinese",
+        "customer": {
+            "submit": "Create Customer"
+        },
+        "modal": {
+            "close": "Close dialog"
+        }
+    },
+    "warehouse": {
+        "index": "Warehouse & Production",
+        "inventory": "Live inventory",
+        "movements": "Stock ledger",
+        "catalog": "Catalog & BOM",
+        "material-requests": {
+            "index": "Material requests",
+            "create": "New material request"
+        },
+        "production-orders": {
+            "index": "Production orders",
+            "create": "New production order",
+            "show": "View Production Orders"
+        }
+    },
+    "*": {
+        "customer.index": "Customer",
+        "customer.create": "Create Customer",
+        "file.index": "File",
+        "file.create": "Create File"
+    }
+}

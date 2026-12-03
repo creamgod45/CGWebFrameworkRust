@@ -12,4 +12,5 @@ pub fn register() {
     cg_component::runtime::render::register(clock::NAME, clock::render);
     cg_component::runtime::linker::register::<Counter>();
     cg_component::runtime::linker::register::<Greeter>();
+    cg_component::runtime::linker::register::<cg_component::CardLinker>();
 }

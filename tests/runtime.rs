@@ -167,6 +167,33 @@ async fn a_stateful_linker_keeps_its_state_and_revision(app: Application) -> lar
 }
 
 #[laravel::test]
+async fn a_server_collapsible_card_toggles_on_the_server(app: Application) -> laravel::Result<()> {
+    let user = user().await?;
+    let page = app.get("/runtime").acting_as(&user).await;
+    page.assert_ok()
+        .assert_see_html(r#"data-linker="card""#)
+        .assert_see_html(r#"data-linker-call="toggle""#);
+    let instance = attribute(&page.text(), r#"data-linker="card""#, "data-linker-instance");
+
+    let toggle =
+        |rev: u64| json!({ "component": "card", "instance": instance, "rev": rev, "method": "toggle", "args": {} });
+
+    app.post(endpoints::linker_url())
+        .acting_as(&user)
+        .json(toggle(0))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "ok": true, "data": { "collapsed": true }, "rev": 1 }));
+    app.post(endpoints::linker_url())
+        .acting_as(&user)
+        .json(toggle(1))
+        .await
+        .assert_json(json!({ "ok": true, "data": { "collapsed": false }, "rev": 2 }));
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn another_users_instance_is_expired(app: Application) -> laravel::Result<()> {
     let owner = user().await?;
     let other = create!(User {
