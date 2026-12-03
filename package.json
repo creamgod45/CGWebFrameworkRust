@@ -11,7 +11,8 @@
         "ssr": "node bootstrap/ssr/app.js",
         "types:check": "tsc --noEmit",
         "check": "vp check",
-        "check:fix": "vp check --fix"
+        "check:fix": "vp check --fix",
+        "package": "bash scripts/package.sh"
     },
     "dependencies": {
         "@amcharts/amcharts5": "^5.25.0",
