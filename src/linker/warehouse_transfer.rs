@@ -355,7 +355,7 @@ async fn build_quote(stock: Option<WarehouseStock>, request: &TransferRequest) -
 
     let quote = Quote {
         quantity: format!("{} {}", request.quantity, product.unit),
-        weight: format!("{} kg", number_format(total_weight_grams as f64 / 1000.0, 2)),
+        weight: format!("{} kg", number_format(total_weight_grams as f64 / 1000.0, 2, ",")),
         cost: currency(cost),
         total_weight_grams,
         estimated_shipping_cost: format!("{cost:.2}")
@@ -695,7 +695,7 @@ async fn selected_stock(stock_id: i64) -> laravel::Result<Option<Value>> {
         "batch_number": stock.batch_number,
         "available_quantity": stock.available_quantity(),
         "unit": product.unit,
-        "unit_weight": number_format(f64::from(product.unit_weight_grams) / 1000.0, 2),
+        "unit_weight": number_format(f64::from(product.unit_weight_grams) / 1000.0, 2, ","),
     })))
 }
 

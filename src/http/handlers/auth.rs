@@ -78,7 +78,7 @@ pub async fn login(
         .flash(&session);
 
     // PHP config('app.auth_route_name')：customer.index
-    Ok(Redirect::intended(crate::modules::customer::index, ()))
+    Ok(Redirect::intended(crate::http::handlers::customers::index, ()))
 }
 
 pub async fn logout(auth: Auth<User>) -> laravel::Result<Redirect> {

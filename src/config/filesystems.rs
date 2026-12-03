@@ -7,7 +7,9 @@ use laravel::config::{self, Env};
 #[config::section]
 fn filesystems(env: &Env) -> Filesystems {
     let mut filesystems = Filesystems::from_env(env);
-    filesystems.add_disk("public", LocalDisk::new(public_root(env)).mount("/storage").public());
+    let root = public_root(env);
+    crate::storage::configure_public_root(root.clone());
+    filesystems.add_disk("public", LocalDisk::new(root).mount("/storage").public());
     filesystems
 }
 
@@ -16,5 +18,5 @@ fn filesystems(env: &Env) -> Filesystems {
 fn public_root(env: &Env) -> String {
     env.get::<String>("PUBLIC_DISK_ROOT")
         .filter(|root| !root.is_empty())
-        .unwrap_or_else(crate::storage::public_root)
+        .unwrap_or_else(|| "storage/app/public".to_owned())
 }

@@ -35,123 +35,144 @@ pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth::show);
         route.post("/login", auth::login);
-        route.get("/register", crate::modules::account::show_register);
-        route.post("/register", crate::modules::account::store_register);
+        route.get("/register", crate::http::handlers::accounts::show_register);
+        route.post("/register", crate::http::handlers::accounts::store_register);
     });
 
     route.middleware(Authenticate).group(|route| {
         route.get("/test/index", linker_test::index);
 
         // 個人資料與 Email 驗證（PHP ProfileController / AuthController）
-        route.get("/profile", crate::modules::account::show_profile);
-        route.post("/profile", crate::modules::account::update_profile);
-        route.get("/email/verify", crate::modules::account::verify_notice);
-        route.get("/email/verify/{id}/{hash}", crate::modules::account::verify);
-        route.post("/verification/send", crate::modules::account::resend);
-        route.get("/demo-email-invite", crate::modules::account::demo_email);
+        route.get("/profile", crate::http::handlers::accounts::show_profile);
+        route.post("/profile", crate::http::handlers::accounts::update_profile);
+        route.get("/email/verify", crate::http::handlers::accounts::verify_notice);
+        route.get("/email/verify/{id}/{hash}", crate::http::handlers::accounts::verify);
+        route.post("/verification/send", crate::http::handlers::accounts::resend);
+        route.get("/demo-email-invite", crate::http::handlers::accounts::demo_email);
 
         // 客戶（PHP CustomerController）。update / delete 會改變狀態，必須是 POST
-        route.get("/customer/index", crate::modules::customer::index);
-        route.get("/customer/view/{customer}", crate::modules::customer::show);
-        route.post("/customer/create", crate::modules::customer::store);
-        route.post("/customer/update/{customer}", crate::modules::customer::update);
-        route.post("/customer/delete/{customer}", crate::modules::customer::destroy);
+        route.get("/customer/index", crate::http::handlers::customers::index);
+        route.get("/customer/view/{customer}", crate::http::handlers::customers::show);
+        route.post("/customer/create", crate::http::handlers::customers::store);
+        route.post("/customer/update/{customer}", crate::http::handlers::customers::update);
+        route.post("/customer/delete/{customer}", crate::http::handlers::customers::destroy);
 
         // Notebook 小筆記（PHP NoteController）：讀取走 GET，改變狀態的一律 POST
-        route.get("/note/index", crate::modules::note::index);
-        route.get("/note/view/{note}", crate::modules::note::show);
-        route.post("/note/create", crate::modules::note::store);
-        route.post("/note/update/{note}", crate::modules::note::update);
-        route.post("/note/archive/{note}", crate::modules::note::archive);
-        route.post("/note/delete/{note}", crate::modules::note::destroy);
+        route.get("/note/index", crate::http::handlers::notes::index);
+        route.get("/note/view/{note}", crate::http::handlers::notes::show);
+        route.post("/note/create", crate::http::handlers::notes::store);
+        route.post("/note/update/{note}", crate::http::handlers::notes::update);
+        route.post("/note/archive/{note}", crate::http::handlers::notes::archive);
+        route.post("/note/delete/{note}", crate::http::handlers::notes::destroy);
         route.get("/warehouse/index", async || Redirect::to("/warehouse"));
-        route.get("/warehouse", crate::modules::warehouse::index);
-        route.get("/warehouse/inventory", crate::modules::warehouse::inventory);
-        route.post("/warehouse/inventory/receive", crate::modules::warehouse::receive);
-        route.post("/warehouse/inventory/{stock}/adjust", crate::modules::warehouse::adjust);
-        route.get("/warehouse/movements", crate::modules::warehouse::movements);
-        route.get("/warehouse/catalog", crate::modules::warehouse::catalog);
+        route.get("/warehouse", crate::http::handlers::warehouse::inventory::index);
+        route.get(
+            "/warehouse/inventory",
+            crate::http::handlers::warehouse::inventory::inventory,
+        );
+        route.post(
+            "/warehouse/inventory/receive",
+            crate::http::handlers::warehouse::inventory::receive,
+        );
+        route.post(
+            "/warehouse/inventory/{stock}/adjust",
+            crate::http::handlers::warehouse::inventory::adjust,
+        );
+        route.get(
+            "/warehouse/movements",
+            crate::http::handlers::warehouse::inventory::movements,
+        );
+        route.get("/warehouse/catalog", crate::http::handlers::warehouse::catalog::catalog);
         route.post(
             "/warehouse/catalog/warehouses",
-            crate::modules::warehouse::store_warehouse,
+            crate::http::handlers::warehouse::catalog::store_warehouse,
         );
-        route.post("/warehouse/catalog/products", crate::modules::warehouse::store_product);
+        route.post(
+            "/warehouse/catalog/products",
+            crate::http::handlers::warehouse::catalog::store_product,
+        );
         route.post(
             "/warehouse/catalog/products/{product}/bom",
-            crate::modules::warehouse::update_bom,
+            crate::http::handlers::warehouse::catalog::update_bom,
         );
         route.get(
             "/warehouse/material-requests",
-            crate::modules::warehouse::requests_index,
+            crate::http::handlers::warehouse::material_requests::requests_index,
         );
         route.get(
             "/warehouse/material-requests/create",
-            crate::modules::warehouse::requests_create,
+            crate::http::handlers::warehouse::material_requests::requests_create,
         );
         route.post(
             "/warehouse/material-requests",
-            crate::modules::warehouse::requests_store,
+            crate::http::handlers::warehouse::material_requests::requests_store,
         );
         route.get(
             "/warehouse/material-requests/{materialRequest}",
-            crate::modules::warehouse::requests_show,
+            crate::http::handlers::warehouse::material_requests::requests_show,
         );
         route.post(
             "/warehouse/material-requests/{materialRequest}/submit",
-            crate::modules::warehouse::requests_submit,
+            crate::http::handlers::warehouse::material_requests::requests_submit,
         );
         route.post(
             "/warehouse/material-requests/{materialRequest}/approve",
-            crate::modules::warehouse::requests_approve,
+            crate::http::handlers::warehouse::material_requests::requests_approve,
         );
         route.post(
             "/warehouse/material-requests/{materialRequest}/issue",
-            crate::modules::warehouse::requests_issue,
+            crate::http::handlers::warehouse::material_requests::requests_issue,
         );
         route.post(
             "/warehouse/material-requests/{materialRequest}/reject",
-            crate::modules::warehouse::requests_reject,
+            crate::http::handlers::warehouse::material_requests::requests_reject,
         );
         route.post(
             "/warehouse/material-requests/{materialRequest}/cancel",
-            crate::modules::warehouse::requests_cancel,
+            crate::http::handlers::warehouse::material_requests::requests_cancel,
         );
-        route.get("/warehouse/production-orders", crate::modules::warehouse::orders_index);
+        route.get(
+            "/warehouse/production-orders",
+            crate::http::handlers::warehouse::production_orders::orders_index,
+        );
         route.get(
             "/warehouse/production-orders/create",
-            crate::modules::warehouse::orders_create,
+            crate::http::handlers::warehouse::production_orders::orders_create,
         );
-        route.post("/warehouse/production-orders", crate::modules::warehouse::orders_store);
+        route.post(
+            "/warehouse/production-orders",
+            crate::http::handlers::warehouse::production_orders::orders_store,
+        );
         route.get(
             "/warehouse/production-orders/{productionOrder}",
-            crate::modules::warehouse::orders_show,
+            crate::http::handlers::warehouse::production_orders::orders_show,
         );
         route.post(
             "/warehouse/production-orders/{productionOrder}/release",
-            crate::modules::warehouse::orders_release,
+            crate::http::handlers::warehouse::production_orders::orders_release,
         );
         route.post(
             "/warehouse/production-orders/{productionOrder}/start",
-            crate::modules::warehouse::orders_start,
+            crate::http::handlers::warehouse::production_orders::orders_start,
         );
         route.post(
             "/warehouse/production-orders/{productionOrder}/complete",
-            crate::modules::warehouse::orders_complete,
+            crate::http::handlers::warehouse::production_orders::orders_complete,
         );
         route.post(
             "/warehouse/production-orders/{productionOrder}/cancel",
-            crate::modules::warehouse::orders_cancel,
+            crate::http::handlers::warehouse::production_orders::orders_cancel,
         );
-        route.get("/budget/index", crate::modules::budget::index);
-        route.get("/ticket/index", crate::modules::ticket::index);
-        route.get("/ticket/view/{ticket}", crate::modules::ticket::show);
-        route.get("/issue/index", crate::modules::issue::index);
-        route.get("/issue/view/{issue}", crate::modules::issue::show);
-        route.get("/admin/issue", crate::modules::issue_admin::index);
-        route.get("/file/index", crate::modules::file::index);
-        route.get("/file/view/{file}", crate::modules::file::show);
-        route.post("/file/update/{file}", crate::modules::file::update);
-        route.post("/file/delete/{file}", crate::modules::file::destroy);
+        route.get("/budget/index", crate::http::handlers::budgets::index);
+        route.get("/ticket/index", crate::http::handlers::tickets::index);
+        route.get("/ticket/view/{ticket}", crate::http::handlers::tickets::show);
+        route.get("/issue/index", crate::http::handlers::issues::index);
+        route.get("/issue/view/{issue}", crate::http::handlers::issues::show);
+        route.get("/admin/issue", crate::http::handlers::issue_admin::index);
+        route.get("/file/index", crate::http::handlers::files::index);
+        route.get("/file/view/{file}", crate::http::handlers::files::show);
+        route.post("/file/update/{file}", crate::http::handlers::files::update);
+        route.post("/file/delete/{file}", crate::http::handlers::files::destroy);
 
         // FileDrop：分塊上傳。每個端點都要帶 uploadId + token（FileDropToken 發的）
         route.post("/file-drop/init", crate::filedrop::endpoints::init);

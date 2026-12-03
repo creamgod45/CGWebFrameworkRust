@@ -14,3 +14,5 @@ pub fn register() {
     cg_component::runtime::linker::register::<Greeter>();
     cg_component::runtime::linker::register::<cg_component::CardLinker>();
 }
+
+pub mod render;

@@ -1,13 +1,20 @@
 //! The public disk the ported modules write uploads to (PHP `Storage::disk('public')`).
 
 use std::path::PathBuf;
+use std::sync::OnceLock;
+
+static PUBLIC_ROOT: OnceLock<String> = OnceLock::new();
+
+pub(crate) fn configure_public_root(root: String) {
+    let _ = PUBLIC_ROOT.set(root);
+}
 
 /// `PUBLIC_DISK_ROOT`, default `storage/app/public`.
 #[must_use]
 pub fn public_root() -> String {
-    std::env::var("PUBLIC_DISK_ROOT")
-        .ok()
-        .filter(|root| !root.is_empty())
+    PUBLIC_ROOT
+        .get()
+        .cloned()
         .unwrap_or_else(|| "storage/app/public".to_owned())
 }
 
@@ -32,6 +39,8 @@ pub fn public_url(relative: &str) -> String {
 /// Deletes a file on the public disk if it's there.
 pub async fn delete_public(relative: &str) {
     if !relative.is_empty() && !relative.contains("..") {
-        let _ = tokio::fs::remove_file(public_path(relative)).await;
+        if let Ok(disk) = laravel::storage::disk("public") {
+            let _ = disk.delete(relative).await;
+        }
     }
 }

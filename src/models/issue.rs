@@ -5,6 +5,8 @@ use laravel::db::{self, col};
 use laravel::model::model;
 use laravel::time::Timestamp;
 
+use super::User;
+
 /// `issue`
 #[model(table = "issue")]
 pub struct Issue {
@@ -70,6 +72,30 @@ impl Issue {
     #[must_use]
     pub fn is_closed(&self) -> bool {
         self.status == "closed"
+    }
+
+    pub async fn can_be_viewed_by(&self, user: &User) -> laravel::Result<bool> {
+        Ok(self.involves(user.id).await? || user.is_admin().await?)
+    }
+
+    pub async fn can_be_updated_by(&self, user: &User) -> laravel::Result<bool> {
+        Ok(user.is_admin().await? || (self.user_id == user.id && !self.is_closed()))
+    }
+
+    pub async fn can_be_transitioned_by(&self, user: &User) -> laravel::Result<bool> {
+        self.can_be_viewed_by(user).await
+    }
+
+    pub async fn can_be_commented_on_by(&self, user: &User) -> laravel::Result<bool> {
+        Ok(!self.is_closed() && self.can_be_viewed_by(user).await?)
+    }
+
+    pub async fn can_be_viewed_internally_by(&self, user: &User) -> laravel::Result<bool> {
+        Ok(user.is_admin().await? || self.handler_id == Some(user.id) || self.is_assignee(user.id).await?)
+    }
+
+    pub async fn can_be_assigned_by(&self, user: &User) -> laravel::Result<bool> {
+        Ok(self.handler_id == Some(user.id) || user.is_admin().await?)
     }
 
     /// The state machine lives on the server: whatever the browser sends passes through here.

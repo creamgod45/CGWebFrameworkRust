@@ -13,7 +13,7 @@ pub fn configure() -> ApplicationBuilder {
     crate::linker::register();
     crate::modules::register();
     // 表格日期的顯示與篩選用 PHP config('app.timezone') 同一個時區。
-    cg_component::php::set_timezone(&crate::support::timezone());
+    cg_component::php::set_timezone(&crate::config::startup_timezone());
 
     Application::configure()
         .with_migrations(laravel::db::migrations!("database/migrations"))

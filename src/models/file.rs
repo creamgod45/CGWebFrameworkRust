@@ -25,7 +25,8 @@ impl File {
     /// The public URL.
     #[must_use]
     pub fn url(&self) -> Option<String> {
-        (!self.path.is_empty() && !self.disk.is_empty()).then(|| crate::storage::public_url(&self.path))
+        (!self.path.is_empty() && !self.disk.is_empty())
+            .then(|| format!("/storage/{}", self.path.trim_start_matches('/')))
     }
 
     /// `1.5 MB` (PHP `human_size`).
@@ -36,10 +37,13 @@ impl File {
 
     /// Whether the file is still on disk (PHP `exists()`).
     pub async fn exists_on_disk(&self) -> bool {
-        !self.path.is_empty()
-            && tokio::fs::try_exists(crate::storage::public_path(&self.path))
-                .await
-                .unwrap_or(false)
+        if self.path.is_empty() {
+            return false;
+        }
+        match laravel::storage::disk(&self.disk) {
+            Ok(disk) => disk.exists(&self.path).await.unwrap_or(false),
+            Err(_) => false,
+        }
     }
 
     /// What the file views read.

@@ -101,20 +101,8 @@ fn compute(a: f64, op: &str, b: f64, precision: &str) -> String {
 
     // 'auto' 以外的值只接受 0-6，避免收到亂七八糟的位數
     match numeric(precision).filter(|p| (0.0..=6.0).contains(p)) {
-        Some(places) => number_format(value, places as usize),
+        Some(places) => crate::support::number_format(value, places as usize, ""),
         None => php_string(value),
-    }
-}
-
-/// PHP `number_format($value, $places, '.', '')`：四捨五入（遠離零）
-fn number_format(value: f64, places: usize) -> String {
-    let factor = 10f64.powi(places as i32);
-    let rounded = (value * factor).round() / factor;
-    let formatted = format!("{rounded:.places$}");
-    if formatted.trim_start_matches('-').trim_matches(['0', '.']).is_empty() {
-        formatted.trim_start_matches('-').to_owned()
-    } else {
-        formatted
     }
 }
 

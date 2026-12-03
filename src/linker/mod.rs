@@ -1,9 +1,17 @@
 //! Linker components and render fragments ported from the PHP app's demo pages
 //! (`app/Http/LinkerComponents`, the `CanRenderCallSafely` controllers).
 
+pub mod actions;
+pub mod budget;
+pub mod customer;
+pub mod issue;
+pub mod issue_admin;
 pub mod shop_demo;
 pub mod table_demo;
 mod test;
+pub mod ticket;
+pub mod validation;
+pub mod warehouse;
 pub mod warehouse_transfer;
 
 pub use shop_demo::ShopDemoLinker;

@@ -43,10 +43,12 @@ pub fn locales() -> Vec<&'static str> {
 /// `APP_LOCALE`, default `en`.
 #[must_use]
 pub fn default_locale() -> String {
-    std::env::var("APP_LOCALE")
-        .ok()
-        .filter(|l| catalogs().contains_key(l.as_str()))
-        .unwrap_or_else(|| FALLBACK.to_owned())
+    let locale = laravel::config().section::<crate::config::AppSettings>().locale.clone();
+    if catalogs().contains_key(locale.as_str()) {
+        locale
+    } else {
+        FALLBACK.to_owned()
+    }
 }
 
 /// The request's locale: the session's choice, else the default (PHP `SetLocale`).

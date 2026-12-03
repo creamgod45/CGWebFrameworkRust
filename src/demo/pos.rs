@@ -105,7 +105,7 @@ pub async fn products(store: &str, query: &str, settings: &Settings) -> laravel:
 async fn database_products(warehouse: i64, query: &str, limit: usize) -> laravel::Result<Vec<Product>> {
     let mut matching = db::table("inventory_products").filter(col("active").eq(true));
     if !query.is_empty() {
-        let pattern = crate::modules::like_pattern(query);
+        let pattern = crate::support::search::like_pattern(query);
         matching = matching.filter(
             col("sku").like_case_sensitive(&pattern)
                 | col("name").like_case_sensitive(&pattern)

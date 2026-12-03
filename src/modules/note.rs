@@ -2,19 +2,17 @@
 //! page logic lives in the browser's CGEvents (`Events/note.js`); writes are plain form posts.
 
 use cg_component::runtime::render::{RenderInput, RenderMethod};
-use laravel::auth::Authenticated;
 use laravel::db::{self, col};
-use laravel::model::create;
 use laravel::prelude::*;
-use laravel::session::Session;
-use laravel::validation::invalid;
-use laravel::view::{Html, View};
+use laravel::view::Html;
 use serde_json::{Value, json};
 
-use super::{PagerRender, fragment_user, like_pattern, page_number, page_path, pager};
+use crate::cg::render::{fragment_user, page_path};
 use crate::lang;
-use crate::models::{Note, NoteTag, Notebook, User};
-use crate::notify::Notify;
+use crate::models::{Note, Notebook};
+use crate::pagination::{PagerRender, page_number, pager};
+use crate::support::format_php_datetime;
+use crate::support::search::like_pattern;
 
 /// The fragments' `data-render-name`; `Events/note.js` calls the PHP class name, an alias.
 pub const FRAGMENT: &str = "note";
@@ -28,14 +26,14 @@ pub fn register() {
 
 /// The list filters (PHP `NoteViewComposer`), from the query string or the fragment's params.
 #[derive(Clone, Debug, Default)]
-struct Filters {
+pub(crate) struct Filters {
     keyword: String,
     archived: bool,
     notebook: i64,
 }
 
 impl Filters {
-    fn from(get: impl Fn(&str) -> Option<String>) -> Self {
+    pub(crate) fn from(get: impl Fn(&str) -> Option<String>) -> Self {
         Self {
             keyword: get("keyword").unwrap_or_default(),
             archived: matches!(get("archived").as_deref(), Some("1" | "true" | "on" | "yes")),
@@ -105,11 +103,6 @@ async fn tags_of(note_ids: &[i64]) -> laravel::Result<Vec<(i64, String)>> {
     Ok(rows.into_iter().map(|row| (row.note_id, row.name)).collect())
 }
 
-fn format_time(time: Option<laravel::time::Timestamp>) -> String {
-    time.map(|t| cg_component::php::date_format(&cg_component::php::in_timezone(t), "Y-m-d H:i"))
-        .unwrap_or_default()
-}
-
 /// A note as the views read it, with its notebook and tags.
 fn note_view(note: &Note, notebooks: &[Notebook], tags: &[(i64, String)]) -> Value {
     let notebook = note.notebook_id.and_then(|id| notebooks.iter().find(|n| n.id == id));
@@ -122,12 +115,12 @@ fn note_view(note: &Note, notebooks: &[Notebook], tags: &[(i64, String)]) -> Val
         "notebook_id": note.notebook_id,
         "notebook": notebook.map(|n| json!({ "name": n.name, "color": n.color })),
         "tags": tags.iter().filter(|(id, _)| *id == note.id).map(|(_, name)| name.clone()).collect::<Vec<_>>(),
-        "updated_at": format_time(note.updated_at),
+        "updated_at": format_php_datetime(note.updated_at),
         "archived": note.is_archived(),
     })
 }
 
-async fn list_data(locale: &str, user: i64, filters: &Filters, page: u64) -> laravel::Result<Value> {
+pub(crate) async fn list_data(locale: &str, user: i64, filters: &Filters, page: u64) -> laravel::Result<Value> {
     let total = query(user, filters).count().await?;
     let notes: Vec<Note> = query(user, filters)
         .order_by(col("pinned").desc())
@@ -151,37 +144,16 @@ async fn list_data(locale: &str, user: i64, filters: &Filters, page: u64) -> lar
     }))
 }
 
-async fn find_owned(id: i64, user: i64) -> laravel::Result<Note> {
+pub(crate) async fn find_owned(id: i64, user: i64) -> laravel::Result<Note> {
     let note = Note::find(id).await?.or_abort(404)?;
     laravel::abort_unless(note.user_id == user, 403)?;
     Ok(note)
 }
 
-async fn detail_view(note: &Note) -> laravel::Result<Value> {
+pub(crate) async fn detail_view(note: &Note) -> laravel::Result<Value> {
     let books = notebooks(note.user_id).await?;
     let tags = tags_of(&[note.id]).await?;
     Ok(note_view(note, &books, &tags))
-}
-
-/// GET /note/index
-pub async fn index(user: Authenticated<User>, session: Session, request: Request) -> laravel::Result<View> {
-    let query = cg_component::query::parse_str(request.uri().query().unwrap_or_default());
-    let get = |key: &str| query.get(key).and_then(|v| v.as_text()).map(str::to_owned);
-    let filters = Filters::from(get);
-    let list = list_data(
-        &lang::locale(&session),
-        user.id,
-        &filters,
-        page_number(get("page").as_deref()),
-    )
-    .await?;
-    Ok(view("pages.note.index", data! { list => list }))
-}
-
-/// GET /note/view/{note}
-pub async fn show(user: Authenticated<User>, Params(id): Params<i64>) -> laravel::Result<View> {
-    let note = find_owned(id, user.id).await?;
-    Ok(view("pages.note.view", data! { note => detail_view(&note).await? }))
 }
 
 /// The render fragments: `results`, `list`, `detail`, `page`, or the form (with `id` to edit).
@@ -237,186 +209,4 @@ pub async fn render(input: RenderInput) -> laravel::Result<Html> {
         None => None,
     };
     view("partials.note.form", data! { note => note, notebooks => books }).render()
-}
-
-// ---------------------------------------------------------------- form posts
-
-#[laravel::input]
-#[validate(authenticated)]
-pub struct NoteForm {
-    #[validate(required, max_length(128))]
-    title: String,
-    #[serde(default)]
-    #[validate(max_length(16000))]
-    body: Option<String>,
-    #[serde(default)]
-    notebook_id: Option<i64>,
-    #[serde(default)]
-    pinned: Option<String>,
-    #[serde(default)]
-    tags: Option<String>,
-}
-
-/// 前端送逗號分隔字串，拆成最多 10 個、各 32 字、大小寫不同視為同一個的標籤。
-fn split_tags(text: &str) -> Vec<String> {
-    let mut tags: Vec<String> = Vec::new();
-    for tag in text.split([',', '，']) {
-        let tag: String = tag.chars().take(32).collect::<String>().trim().to_owned();
-        if !tag.is_empty() && !tags.iter().any(|t| t.to_lowercase() == tag.to_lowercase()) {
-            tags.push(tag);
-        }
-    }
-    tags
-}
-
-async fn validate(form: &NoteForm, user: i64, locale: &str) -> laravel::Result<Vec<String>> {
-    if let Some(notebook) = form.notebook_id {
-        // 只能指定自己的分類
-        let owned = Notebook::query()
-            .filter(Notebook::id.eq(notebook) & Notebook::user_id.eq(user))
-            .exists()
-            .await?;
-        if !owned {
-            invalid!(notebook_id => lang::trans(locale, "validation.exists", &[("attribute", "notebook id".to_owned())]));
-        }
-    }
-    let tags = split_tags(form.tags.as_deref().unwrap_or_default());
-    if tags.len() > 10 {
-        invalid!(tags => lang::trans(locale, "validation.max.array", &[("attribute", "tags".to_owned()), ("max", "10".to_owned())]));
-    }
-    Ok(tags)
-}
-
-/// Tag names → ids, creating the missing ones (unique per user), then syncs the pivot.
-async fn sync_tags(note: &Note, names: &[String]) -> laravel::Result<()> {
-    let mut ids = Vec::new();
-    for name in names {
-        let existing = NoteTag::query()
-            .filter(NoteTag::user_id.eq(note.user_id) & NoteTag::name.eq(name.as_str()))
-            .first()
-            .await?;
-        let tag = match existing {
-            Some(tag) => tag,
-            None => match create!(NoteTag {
-                user_id: note.user_id,
-                name: name.clone()
-            })
-            .await
-            {
-                Ok(tag) => tag,
-                // 別的請求在這兩行之間搶先建好了
-                Err(_) => NoteTag::query()
-                    .filter(NoteTag::user_id.eq(note.user_id) & NoteTag::name.eq(name.as_str()))
-                    .first()
-                    .await?
-                    .or_abort(500)?,
-            },
-        };
-        ids.push(tag.id);
-    }
-    db::table("pivot_note_tag")
-        .filter(col("note_id").eq(note.id))
-        .delete()
-        .await?;
-    for id in ids {
-        db::table("pivot_note_tag")
-            .insert(db::values! { note_id: note.id, note_tag_id: id })
-            .await?;
-    }
-    Ok(())
-}
-
-fn pinned(form: &NoteForm) -> bool {
-    matches!(form.pinned.as_deref(), Some("1" | "true" | "on" | "yes"))
-}
-
-/// POST /note/create
-pub async fn store(
-    user: Authenticated<User>,
-    session: Session,
-    Valid(form): Valid<NoteForm>,
-) -> laravel::Result<Redirect> {
-    let locale = lang::locale(&session);
-    let tags = validate(&form, user.id, &locale).await?;
-    let note = create!(Note {
-        user_id: user.id,
-        notebook_id: form.notebook_id,
-        title: form.title.clone(),
-        body: form.body.clone(),
-        pinned: pinned(&form),
-        archived_at: None::<laravel::time::Timestamp>,
-    })
-    .await?;
-    sync_tags(&note, &tags).await?;
-    Notify::toast(lang::trans(&locale, "note.created", &[("title", note.title.clone())]))
-        .success()
-        .flash(&session);
-    Ok(Redirect::to("/note/index"))
-}
-
-/// POST /note/update/{note}
-pub async fn update(
-    user: Authenticated<User>,
-    session: Session,
-    Params(id): Params<i64>,
-    Valid(form): Valid<NoteForm>,
-) -> laravel::Result<Redirect> {
-    let locale = lang::locale(&session);
-    let mut note = find_owned(id, user.id).await?;
-    let tags = validate(&form, user.id, &locale).await?;
-    let is_pinned = pinned(&form);
-    laravel::model::update!(note {
-        title: form.title.clone(),
-        body: form.body.clone(),
-        notebook_id: form.notebook_id,
-        pinned: is_pinned
-    })
-    .await?;
-    sync_tags(&note, &tags).await?;
-    Notify::toast(lang::trans(&locale, "note.updated", &[("title", note.title.clone())]))
-        .success()
-        .flash(&session);
-    Ok(Redirect::to("/note/index"))
-}
-
-/// POST /note/archive/{note}: toggles archiving.
-pub async fn archive(
-    user: Authenticated<User>,
-    session: Session,
-    Params(id): Params<i64>,
-) -> laravel::Result<Redirect> {
-    let locale = lang::locale(&session);
-    let mut note = find_owned(id, user.id).await?;
-    let archived_at = if note.is_archived() {
-        None
-    } else {
-        Some(laravel::time::Timestamp::now())
-    };
-    laravel::model::update!(note { archived_at }).await?;
-    let key = if note.is_archived() {
-        "note.archived"
-    } else {
-        "note.unarchived"
-    };
-    Notify::toast(lang::trans(&locale, key, &[("title", note.title.clone())]))
-        .success()
-        .flash(&session);
-    Ok(Redirect::to("/note/index"))
-}
-
-/// POST /note/delete/{note}
-pub async fn destroy(
-    user: Authenticated<User>,
-    session: Session,
-    Params(id): Params<i64>,
-) -> laravel::Result<Redirect> {
-    let locale = lang::locale(&session);
-    let note = find_owned(id, user.id).await?;
-    let title = note.title.clone();
-    // pivot_note_tag 靠外鍵 cascade 清掉
-    note.delete().await?;
-    Notify::toast(lang::trans(&locale, "note.deleted", &[("title", title)]))
-        .success()
-        .flash(&session);
-    Ok(Redirect::to("/note/index"))
 }

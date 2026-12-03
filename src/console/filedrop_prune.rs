@@ -8,7 +8,6 @@ use crate::models::human_size;
 use crate::storage::public_path;
 
 const TEMP_DIR: &str = "filedrop/tmp";
-const DEFAULT_MINUTES: u64 = 180;
 
 /// Summary of a prune pass.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -21,11 +20,10 @@ pub struct PruneReport {
 /// Default retention window from `FILEDROP_PRUNE_AFTER`, falling back to 180 minutes.
 #[must_use]
 pub fn default_prune_minutes() -> u64 {
-    std::env::var("FILEDROP_PRUNE_AFTER")
-        .ok()
-        .and_then(|value| value.parse().ok())
-        .filter(|&minutes| minutes > 0)
-        .unwrap_or(DEFAULT_MINUTES)
+    laravel::config()
+        .section::<crate::config::FileDropSettings>()
+        .prune_after_minutes
+        .max(1)
 }
 
 /// Removes `.part` files under `filedrop/tmp` whose last modification time is older than
@@ -95,7 +93,9 @@ pub async fn filedrop_prune(
     console: &mut Console,
 ) -> laravel::Result<()> {
     let minutes = minutes.filter(|&m| m > 0).unwrap_or_else(default_prune_minutes);
-    let report = prune_stale_uploads(minutes, SystemTime::now()).await?;
+    let now = SystemTime::try_from(laravel::now().timestamp())
+        .map_err(|error| laravel::Error::msg(format!("cannot convert the current time: {error}")))?;
+    let report = prune_stale_uploads(minutes, now).await?;
 
     if report.dir_missing {
         console.info("沒有暫存目錄，不需要清理。");

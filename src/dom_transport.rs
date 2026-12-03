@@ -12,20 +12,7 @@ use serde_json::{Value, json};
 
 /* Settings ------------------------------------------------------------------------------------ */
 
-fn env_int(name: &str, default: i64) -> i64 {
-    std::env::var(name)
-        .ok()
-        .and_then(|v| v.trim().parse().ok())
-        .unwrap_or(default)
-}
-
-fn env_bool(name: &str, default: bool) -> bool {
-    std::env::var(name)
-        .ok()
-        .map_or(default, |v| matches!(v.trim(), "1" | "true" | "on" | "yes"))
-}
-
-/// PHP `config('dom_transport')`.
+/// Runtime policy for the DOM transport. Values are loaded through Laravel's typed config.
 #[derive(Clone, Debug)]
 pub struct Settings {
     pub enabled: bool,
@@ -59,35 +46,71 @@ pub struct Settings {
 
 impl Settings {
     #[must_use]
-    pub fn from_env() -> Self {
+    pub fn configured() -> Self {
+        let app_config = laravel::config();
+        let config = app_config.section::<crate::config::DomTransportSettings>();
         Self {
-            enabled: env_bool("DOM_TRANSPORT_ENABLED", false),
-            compression: std::env::var("DOM_TRANSPORT_COMPRESSION").unwrap_or_else(|_| "gzip".into()),
-            gzip_level: u8::try_from(env_int("DOM_TRANSPORT_GZIP_LEVEL", 6)).unwrap_or(6),
-            min_bytes: usize::try_from(env_int("DOM_TRANSPORT_COMPRESSION_MIN_BYTES", 1_024)).unwrap_or(0),
-            inline_max_bytes: env_int("DOM_TRANSPORT_INLINE_MAX_BYTES", 51_200),
-            inline_max_elements: env_int("DOM_TRANSPORT_INLINE_MAX_ELEMENTS", 1_500),
-            inline_max_nodes: env_int("DOM_TRANSPORT_INLINE_MAX_NODES", 2_500),
-            inline_max_depth: env_int("DOM_TRANSPORT_INLINE_MAX_DEPTH", 32),
+            enabled: config.enabled,
+            compression: config.compression.clone(),
+            gzip_level: u8::try_from(config.gzip_level).unwrap_or(6),
+            min_bytes: usize::try_from(config.compression_min_bytes).unwrap_or(0),
+            inline_max_bytes: config.inline_max_bytes,
+            inline_max_elements: config.inline_max_elements,
+            inline_max_nodes: config.inline_max_nodes,
+            inline_max_depth: config.inline_max_depth,
             container_attribute: "data-dom-chunk-container".into(),
             item_attribute: "data-dom-chunk-item".into(),
-            max_packet_bytes: env_int("DOM_TRANSPORT_CHUNK_TARGET_BYTES", 32_768),
-            hard_packet_bytes: env_int("DOM_TRANSPORT_CHUNK_MAX_BYTES", 65_536),
-            max_packet_elements: env_int("DOM_TRANSPORT_CHUNK_MAX_ELEMENTS", 800),
-            items_per_packet: env_int("DOM_TRANSPORT_CHUNK_ITEMS", 25),
-            max_live_items: env_int("DOM_TRANSPORT_MAX_LIVE_ITEMS", 100),
-            max_packets: env_int("DOM_TRANSPORT_MAX_PACKETS", 100),
-            overscan_viewports: env_int("DOM_TRANSPORT_OVERSCAN_VIEWPORTS", 2),
-            main_thread_budget_ms: env_int("DOM_TRANSPORT_MAIN_THREAD_BUDGET_MS", 8),
+            max_packet_bytes: config.max_packet_bytes,
+            hard_packet_bytes: config.hard_packet_bytes,
+            max_packet_elements: config.max_packet_elements,
+            items_per_packet: config.items_per_packet,
+            max_live_items: config.max_live_items,
+            max_packets: config.max_packets,
+            overscan_viewports: config.overscan_viewports,
+            main_thread_budget_ms: config.main_thread_budget_ms,
             algorithm: "explicit-boundary-greedy-v1".into(),
             stream_version: 1,
-            max_frame_bytes: env_int("DOM_TRANSPORT_MAX_FRAME_BYTES", 73_728),
-            demo_enabled: env_bool("DOM_TRANSPORT_POS_DEMO_ENABLED", true),
-            demo_catalog_items: env_int("DOM_TRANSPORT_POS_ITEMS", 240),
-            demo_items_per_packet: env_int("DOM_TRANSPORT_POS_ITEMS_PER_PACKET", 10),
-            hard_max_source_bytes: env_int("DOM_TRANSPORT_MAX_SOURCE_BYTES", 1_048_576),
-            hard_max_elements: env_int("DOM_TRANSPORT_MAX_ELEMENTS", 5_000),
-            hard_max_nodes: env_int("DOM_TRANSPORT_MAX_NODES", 8_000),
+            max_frame_bytes: config.max_frame_bytes,
+            demo_enabled: config.demo_enabled,
+            demo_catalog_items: config.demo_catalog_items,
+            demo_items_per_packet: config.demo_items_per_packet,
+            hard_max_source_bytes: config.hard_max_source_bytes,
+            hard_max_elements: config.hard_max_elements,
+            hard_max_nodes: config.hard_max_nodes,
+        }
+    }
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            compression: "gzip".to_owned(),
+            gzip_level: 6,
+            min_bytes: 1_024,
+            inline_max_bytes: 51_200,
+            inline_max_elements: 1_500,
+            inline_max_nodes: 2_500,
+            inline_max_depth: 32,
+            container_attribute: "data-dom-chunk-container".to_owned(),
+            item_attribute: "data-dom-chunk-item".to_owned(),
+            max_packet_bytes: 32_768,
+            hard_packet_bytes: 65_536,
+            max_packet_elements: 800,
+            items_per_packet: 25,
+            max_live_items: 100,
+            max_packets: 100,
+            overscan_viewports: 2,
+            main_thread_budget_ms: 8,
+            algorithm: "explicit-boundary-greedy-v1".to_owned(),
+            stream_version: 1,
+            max_frame_bytes: 73_728,
+            demo_enabled: true,
+            demo_catalog_items: 240,
+            demo_items_per_packet: 10,
+            hard_max_source_bytes: 1_048_576,
+            hard_max_elements: 5_000,
+            hard_max_nodes: 8_000,
         }
     }
 }
@@ -1229,7 +1252,7 @@ mod tests {
             inline_max_nodes: 1,
             inline_max_depth: 1,
             items_per_packet: 2,
-            ..Settings::from_env()
+            ..Settings::default()
         };
         let html = "<section data-dom-chunk-container=\"list\"><article data-dom-chunk-item>1</article> <article data-dom-chunk-item>2</article><article data-dom-chunk-item>3</article></section>";
         let (decision, packets) = prepare(html, &settings).unwrap();

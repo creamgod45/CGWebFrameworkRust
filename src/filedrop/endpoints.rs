@@ -29,10 +29,7 @@ static INFLIGHT: AtomicUsize = AtomicUsize::new(0);
 
 /// `FILEDROP_CAPACITY`, default 8.
 fn capacity() -> usize {
-    std::env::var("FILEDROP_CAPACITY")
-        .ok()
-        .and_then(|c| c.parse().ok())
-        .unwrap_or(8)
+    laravel::config().section::<crate::config::FileDropSettings>().capacity
 }
 
 fn json_status(status: StatusCode, body: Value) -> Response {

@@ -1,3 +1,4 @@
+pub mod actions;
 mod app;
 pub mod cg;
 pub mod config;
@@ -14,7 +15,7 @@ pub mod menu;
 pub mod models;
 pub mod modules;
 pub mod notify;
-pub mod policies;
+pub mod pagination;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;

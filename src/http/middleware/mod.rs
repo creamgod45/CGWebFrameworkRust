@@ -19,7 +19,7 @@ pub async fn example_middleware(request: Request, next: Next) -> Response {
 pub async fn share_layout(request: Request, next: Next) -> laravel::Result<Response> {
     let user: Option<User> = request.user().await?;
     let is_admin = match &user {
-        Some(user) => crate::policies::is_admin(user).await?,
+        Some(user) => user.is_admin().await?,
         None => false,
     };
     // fetch() 送出的表單會跟著 redirect 取一次頁面（帶 X-Requested-With），接著 JS 才

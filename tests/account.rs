@@ -170,7 +170,7 @@ async fn locale_switching_and_menu_generation_work(app: Application) -> laravel:
 
     // Role table integration with policies::is_admin.
     let admin = make_user("admin_one", "admin@example.com").await?;
-    assert!(!app::policies::is_admin(&admin).await?);
+    assert!(!admin.is_admin().await?);
 
     let role_id = db::table("roles")
         .insert_get_id(db::values! { name: "admin", guard_name: "web" }, "id")
@@ -182,7 +182,7 @@ async fn locale_switching_and_menu_generation_work(app: Application) -> laravel:
             model_id: admin.id,
         })
         .await?;
-    assert!(app::policies::is_admin(&admin).await?);
+    assert!(admin.is_admin().await?);
 
     Ok(())
 }

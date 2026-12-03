@@ -39,7 +39,7 @@ pub async fn benchmark(Query(query): Query<BenchmarkQuery>) -> laravel::Result<V
     });
     let mut payloads = dom_transport::browser_payloads(&html);
     payloads["caseName"] = json!(case);
-    let (decision, metrics, reasons) = dom_transport::evaluate(&html, &Settings::from_env());
+    let (decision, metrics, reasons) = dom_transport::evaluate(&html, &Settings::configured());
     let formats = [
         ("raw-html", "Raw HTML"),
         ("minified-html", "Minified HTML"),
@@ -71,7 +71,7 @@ pub async fn benchmark(Query(query): Query<BenchmarkQuery>) -> laravel::Result<V
 
 /// GET /test/dom-transport-pos
 pub async fn pos(_: laravel::auth::Authenticated<crate::models::User>) -> laravel::Result<View> {
-    let settings = Settings::from_env();
+    let settings = Settings::configured();
     guard()?;
     laravel::abort_unless(settings.demo_enabled, 404)?;
     let stores = pos::stores().await?;
@@ -123,7 +123,7 @@ pub async fn stream(
     _: laravel::auth::Authenticated<crate::models::User>,
     Query(query): Query<StreamQuery>,
 ) -> laravel::Result<Streamed> {
-    let settings = Settings::from_env();
+    let settings = Settings::configured();
     guard()?;
     laravel::abort_unless(settings.demo_enabled, 404)?;
     // ['warehouse' => 'required|string|max:64', 'q' => 'nullable|string|max:64']
