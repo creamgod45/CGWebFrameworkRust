@@ -1,0 +1,48 @@
+{#- PHP partials/test/dom-transport-pos/catalog.blade.php：一組 POS 商品，每個 article 是一個可切的 chunk item -#}
+<section data-dom-chunk-container="pos-products">
+    {% for product in products %}
+        <article
+            class="group relative mb-2 grid h-24 grid-cols-[4.25rem_minmax(0,1fr)_auto] items-center gap-3 overflow-hidden border-b border-white/10 bg-[#171816] px-3 transition-colors hover:bg-[#20211e]"
+            data-dom-chunk-item
+            data-pos-product
+            data-key="{{ product.key }}"
+            data-sku="{{ product.sku }}"
+            data-name="{{ product.name }}"
+            data-category="{{ product.category }}"
+            data-price-cents="{{ product.price_cents }}"
+            data-available="{{ product.available }}"
+            data-unit="{{ product.unit }}"
+        >
+            <div class="relative grid size-14 place-items-center overflow-hidden rounded-sm bg-black/30 font-mono text-xs font-black tracking-widest text-white" data-pos-tone="{{ product.tone }}">
+                <span class="absolute inset-x-0 top-0 h-1 bg-current opacity-80"></span>
+                {{ product.badge }}
+            </div>
+
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <p class="truncate text-sm font-semibold text-stone-100">{{ product.name }}</p>
+                    {% if product.origin == 'database' %}
+                        <span class="shrink-0 border border-lime-300/30 bg-lime-300/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-lime-300">LIVE</span>
+                    {% endif %}
+                </div>
+                <p class="mt-1 truncate font-mono text-[11px] tracking-wide text-stone-500">{{ product.sku }} · {{ product.category }}</p>
+                <p class="mt-1 text-[11px] {{ 'text-orange-300' if product.low else 'text-stone-400' }}">
+                    {{ '低庫存' if product.low else '可售' }} {{ product.available_text }} {{ product.unit }}
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <p class="font-mono text-base font-bold tabular-nums text-[#f4f0e5]">NT$ {{ product.price }}</p>
+                    <p class="text-[9px] uppercase tracking-widest text-stone-600">demo price</p>
+                </div>
+                <button
+                    class="grid size-10 place-items-center border border-[#d7ff3f]/40 bg-[#d7ff3f] text-xl font-black text-[#11120f] transition hover:scale-105 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d7ff3f] active:scale-95"
+                    type="button"
+                    data-pos-add
+                    aria-label="加入 {{ product.name }}"
+                >+</button>
+            </div>
+        </article>
+    {% endfor %}
+</section>

@@ -1,10 +1,12 @@
 //! Linker components and render fragments ported from the PHP app's demo pages
 //! (`app/Http/LinkerComponents`, the `CanRenderCallSafely` controllers).
 
+pub mod shop_demo;
 pub mod table_demo;
 mod test;
 pub mod warehouse_transfer;
 
+pub use shop_demo::ShopDemoLinker;
 pub use table_demo::{TableDemoStatefulLinker, TableDemoStatelessLinker};
 pub use test::TestLinker;
 pub use warehouse_transfer::WarehouseTransferLinker;
@@ -20,9 +22,14 @@ pub fn register() {
     render::register(test::SPEC1, test::spec1);
     render::register(warehouse_transfer::FRAGMENTS, warehouse_transfer::fragments);
     render::register(table_demo::FRAGMENT, table_demo::render);
+    render::register(
+        crate::demo::shop::FRAGMENT,
+        crate::http::handlers::shop_demo::recommendations,
+    );
 
     linker::register::<TestLinker>();
     linker::register::<WarehouseTransferLinker>();
     linker::register::<TableDemoStatelessLinker>();
     linker::register::<TableDemoStatefulLinker>();
+    linker::register::<ShopDemoLinker>();
 }

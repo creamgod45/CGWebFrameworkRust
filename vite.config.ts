@@ -14,6 +14,7 @@ export default defineConfig({
             'target/**',
             'resources/js/cg/**',
             'resources/js/php-app/**',
+            'resources/js/domTransport/**',
         ],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
@@ -28,6 +29,7 @@ export default defineConfig({
             'resources/css/cg-component.css',
             'resources/js/cg/**',
             'resources/js/php-app/**',
+            'resources/js/domTransport/**',
             'resources/css/php-app.css',
             'resources/js/cg-lang.json',
             'crates/*/tests/fixtures/**',
@@ -35,7 +37,14 @@ export default defineConfig({
     },
     plugins: lazyPlugins(() => [
         laravel({
-            input: ['resources/js/app.tsx', 'resources/css/site.css', 'resources/js/site.js'],
+            input: [
+                'resources/js/app.tsx',
+                'resources/css/site.css',
+                'resources/js/site.js',
+                // DOM transport 實驗頁各自載入（PHP vite.config 的兩個 entry）
+                'resources/js/domTransport/benchmark-page.js',
+                'resources/js/domTransport/pos-page.js',
+            ],
             refresh: ['resources/views/**'],
             // The Rust server uses HTTP by default.
             detectTls: false,

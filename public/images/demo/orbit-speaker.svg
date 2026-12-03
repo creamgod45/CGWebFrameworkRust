@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" role="img" aria-label="Orbit 360 空間音響">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#082f49"/><stop offset="1" stop-color="#0f172a"/></linearGradient><radialGradient id="glow"><stop stop-color="#7dd3fc" stop-opacity=".6"/><stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/></radialGradient></defs>
+  <rect width="960" height="720" rx="48" fill="url(#bg)"/><circle cx="480" cy="340" r="290" fill="url(#glow)"/>
+  <ellipse cx="480" cy="590" rx="230" ry="40" fill="#020617" opacity=".55"/><rect x="310" y="185" width="340" height="390" rx="170" fill="#111827" stroke="#64748b" stroke-width="5"/>
+  <ellipse cx="480" cy="210" rx="138" ry="55" fill="#334155"/><ellipse cx="480" cy="205" rx="92" ry="34" fill="#0ea5e9" opacity=".55"/>
+  <g fill="none" stroke="#475569" stroke-width="3" opacity=".8"><circle cx="480" cy="386" r="108"/><circle cx="480" cy="386" r="72"/><circle cx="480" cy="386" r="36"/></g>
+  <circle cx="480" cy="386" r="10" fill="#e0f2fe"/><text x="60" y="88" fill="#bae6fd" font-family="system-ui" font-size="18" font-weight="700" letter-spacing="5">ORBIT SPEAKER</text>
+</svg>

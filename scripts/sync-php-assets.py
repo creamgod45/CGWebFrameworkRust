@@ -20,6 +20,8 @@ The PHP repository is the source of truth for markup and styles:
 - resources/js/php-app/ receives the PHP app's own modules (APP_ENTRIES and what they import
   outside the runtime), with imports of runtime modules pointed at resources/js/cg/, and
   php-app/index.js importing every entry.
+- resources/js/domTransport/ receives the DOM transport experiment's modules unchanged (the
+  benchmark and POS pages load them as their own Vite entries).
 - resources/lang/<locale>.json receives every PHP translation group of the locale (`admin/customer`
   for lang/<locale>/admin/customer.php), plus the locale's JSON strings under `*`. The Rust
   server's `__()` reads them. It needs `php`.
@@ -94,6 +96,13 @@ def main() -> None:
     app_css_target = ROOT / "resources/css/php-app.css"
     app_css_target.write_text(header(digest) + app_styles(css[:offset]), encoding="utf-8")
     print(f"Wrote {app_css_target.relative_to(ROOT)}")
+
+    transport_source = js_root / "domTransport"
+    transport_target = ROOT / "resources/js/domTransport"
+    if transport_target.exists():
+        shutil.rmtree(transport_target)
+    shutil.copytree(transport_source, transport_target)
+    print(f"Copied {transport_target.relative_to(ROOT)}")
 
     app_target = ROOT / "resources/js/php-app"
     if app_target.exists():

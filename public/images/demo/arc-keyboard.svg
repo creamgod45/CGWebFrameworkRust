@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" role="img" aria-label="Arc 75 模組鍵盤">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#052e16"/><stop offset="1" stop-color="#0f172a"/></linearGradient><linearGradient id="board" x2="1"><stop stop-color="#334155"/><stop offset="1" stop-color="#111827"/></linearGradient></defs>
+  <rect width="960" height="720" rx="48" fill="url(#bg)"/><ellipse cx="480" cy="570" rx="360" ry="60" fill="#020617" opacity=".5"/>
+  <g transform="translate(116 208) skewX(-8)"><rect width="728" height="300" rx="34" fill="url(#board)" stroke="#86efac" stroke-opacity=".35" stroke-width="5"/>
+  <g fill="#cbd5e1"> <path d="M42 42h60v44H42zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h102v44H574zM42 104h72v44H42zm88 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h90v44h-90zM42 166h86v44H42zm102 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h60v44h-60zm76 0h142v44H524zM42 228h100v44H42zm116 0h350v44H158zm366 0h142v44H524z"/></g></g>
+  <text x="60" y="88" fill="#bbf7d0" font-family="system-ui" font-size="18" font-weight="700" letter-spacing="5">ARC 75 KEYBOARD</text>
+</svg>
