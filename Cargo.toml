@@ -27,7 +27,12 @@ serde_json = "1"
 sha2 = "0.10"
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+# HTTP 回應壓縮（依 Accept-Encoding 選 br 或 gzip）
+tower-http = { version = "0.7", features = ["compression-br", "compression-gzip"] }
 tracing = "0.1"
+
+[dev-dependencies]
+http = "1"
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
